@@ -76,6 +76,7 @@
 </section><section class="card limit" id="them-thu"><h2>Thông tin khoản thu</h2>
 <p class="notice">Ghi lương, thưởng, tiền được tặng hoặc các khoản thu khác. Khoản thu không làm tăng số tiền đã chi trong ngân sách.</p>
 <form method="post" action="#them-thu">{% csrf_token %}<input type="hidden" name="loai_form" value="thu"><input type="hidden" name="wallet_id" value="{{ vi.pk }}">
+    {% include "expenses/sms_thu.html" %}
 <div class="fields">{{ form_thu.as_p }}</div><button type="submit">Lưu khoản thu</button></form>
 </section><section class="card" id="giao-dich"><h2>Giao dịch thu chi</h2>
     <p class="search">

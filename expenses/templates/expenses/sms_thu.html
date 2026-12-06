@@ -1,0 +1,19 @@
+{% load static %}
+<details class="source" id="sms-thu">
+    <summary>Nhập từ SMS ngân hàng</summary>
+    <p>Dán tin nhắn báo có hoặc thông báo nhận tiền. Hệ thống chỉ điền gợi ý, bạn kiểm tra trước khi lưu khoản thu.</p>
+    <label for="noi-dung-sms-thu">Dán SMS khoản thu</label>
+    <textarea
+        id="noi-dung-sms-thu"
+        rows="3"
+        maxlength="5000"
+        placeholder="VD: TK 1234 GD +5,000,000 VND ngay 07/12/2026. ND: Luong thang 12. So du: 8,000,000 VND"
+    ></textarea>
+    <p>
+        <button type="button" id="nut-doc-sms-thu">Đọc SMS</button>
+        <button type="button" id="nut-xoa-sms-thu">Nhập SMS mới</button>
+    </p>
+    <p id="bao-sms-thu" aria-live="polite" role="status"></p>
+    <small>Không dán mã OTP hoặc thông tin đăng nhập. SMS được xử lý ngay trong trình duyệt, không gửi nguyên văn lên máy chủ.</small>
+</details>
+<script defer src="{% static 'expenses/js/sms_thu.js' %}?v=1"></script>
