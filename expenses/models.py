@@ -1,0 +1,70 @@
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+
+
+# Create your models here.from django.db import models
+
+
+class KhoanChi(models.Model):
+    du_lieu_qr = models.TextField(blank=True, default="", editable=False)
+    vi = models.ForeignKey(
+        "ViGiaDinh",
+        on_delete=models.PROTECT,
+        related_name="khoan_chi",
+        null=True,
+        blank=True,
+    )
+    mo_ta = models.CharField(max_length=200)
+    so_tien = models.PositiveBigIntegerField()
+    ngay_chi = models.DateField()
+    gio_chi = models.TimeField(null=True, blank=True)
+    luu_luc = models.DateTimeField(null=True, blank=True, editable=False)
+    danh_muc = models.CharField(
+        max_length=30,
+        choices=[
+            ("an_uong", "Ăn uống"),
+            ("di_chuyen", "Di chuyển"),
+            ("nha_o", "Nhà ở"),
+            ("dien_nuoc", "Điện nước"),
+            ("suc_khoe", "Sức khỏe"),
+            ("giao_duc", "Giáo dục"),
+            ("mua_sam", "Mua sắm"),
+            ("giai_tri", "Giải trí"),
+            ("qua_tang", "Quà tặng"),
+            ("khac", "Khác"),
+        ],
+        default="khac",
+    )
+    def save(self, *args, **kwargs):
+        if self._state.adding and self.luu_luc is None:
+            self.luu_luc = timezone.now()
+        super().save(*args, **kwargs)
+class NganSachThang(models.Model):
+    vi = models.ForeignKey(
+        "ViGiaDinh",
+        on_delete=models.PROTECT,
+        related_name="ngan_sach_thang",
+        null=True,
+        blank=True,
+    )
+    nam = models.PositiveIntegerField()
+    thang = models.PositiveSmallIntegerField()
+    han_muc = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+        fields=["vi", "nam", "thang"],                
+        name="ngan_sach_duy_nhat_theo_thang",
+            )
+        ]
+class ViGiaDinh(models.Model):
+    ten = models.CharField(max_length=100)
+    thanh_vien = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="vi_gia_dinh",
+    )
+
+    def __str__(self):
+        return self.ten

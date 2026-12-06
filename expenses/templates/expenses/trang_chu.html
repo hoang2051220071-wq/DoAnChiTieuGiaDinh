@@ -1,0 +1,308 @@
+<!doctype html>
+{% load static %}
+<html lang="vi">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Sổ Nhà · Sổ chi tiêu gia đình</title>
+        <link rel="stylesheet" href="{% static 'expenses/css/trang_chu.css' %}?v=the-tinh-nang">
+    </head>
+    <body>
+        <header>
+            <nav class="shell" aria-label="Điều hướng chính">
+                <a class="brand" href="{% url 'trang_chu' %}">
+                    <i class="logo" aria-hidden="true"></i>
+                    Sổ Nhà
+                </a>
+                <div class="links">
+                    <a class="jump" href="#tinh-nang">Tính năng</a>
+                    <a class="jump" href="#huong-dan">Hướng dẫn</a>
+                    {% if user.is_authenticated %}
+                        <a class="cta" href="{% url 'home' %}">Mở ví của tôi</a>
+                    {% else %}
+                        <a href="{% url 'login' %}">Đăng nhập</a>
+                        <a class="cta" href="{% url 'dang_ky' %}">Đăng ký</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <section class="shell hero">
+                <h1>
+                    Sổ chi tiêu
+                    <span>của nhà mình.</span>
+                </h1>
+                <p>Ghi tiền đi chợ, tiền điện và từng hóa đơn. Xem cả tháng nhà mình đã chi bao nhiêu, còn bao nhiêu trong ví.</p>
+                {% if user.is_authenticated %}
+                    <a class="cta" href="{% url 'home' %}">Vào ví gia đình →</a>
+                {% else %}
+                    <a class="cta" href="{% url 'dang_ky' %}">Tạo ví gia đình →</a>
+                {% endif %}
+            </section>
+            <nav class="shell tiles" aria-label="Khám phá chức năng">
+                <a class="tile" href="#ghi-chi">
+                    <span class="icon" aria-hidden="true">🧾</span>
+                    Ghi từ hóa đơn ↘
+                </a>
+                <a class="tile" href="#ngan-sach">
+                    <span class="icon" aria-hidden="true">👛</span>
+                    Đặt ngân sách ↘
+                </a>
+                <a class="tile" href="#bao-cao">
+                    <span class="icon" aria-hidden="true">📊</span>
+                    Xem báo cáo ↘
+                </a>
+                <a class="tile" href="#hoi-ve-vi">
+                    <span class="icon" aria-hidden="true">💬</span>
+                    Hỏi về ví ↘
+                </a>
+            </nav>
+
+            <section class="shell stories">
+                <h2>Từ một khoản chi đến bức tranh cả tháng.</h2>
+
+                <article class="story" id="ghi-chi">
+                    <div class="visual">
+                        <figure class="paper">
+                            <figcaption>Giao dịch gần đây · Ví dụ</figcaption>
+                            <div class="row">
+                                <span>Đi chợ cuối tuần</span>
+                                <b>185.000 ₫</b>
+                            </div>
+                            <div class="row">
+                                <span>Đổ xăng</span>
+                                <b>70.000 ₫</b>
+                            </div>
+                            <div class="row">
+                                <span>Tiền điện</span>
+                                <b>420.000 ₫</b>
+                            </div>
+                        </figure>
+                    </div>
+                    <div>
+                        <h3>Cất hóa đơn, giữ lại khoản chi.</h3>
+                        <p>Chọn ảnh hóa đơn để đọc số tiền và ngày chi. Kiểm tra lại thông tin rồi bấm lưu. Với giao dịch ngân hàng, bạn có thể dán nội dung SMS.</p>
+                    </div>
+                </article>
+
+                <article class="story" id="ngan-sach">
+                    <div class="visual">
+                        <figure class="paper">
+                            <figcaption>Ngân sách tháng · Ví dụ</figcaption>
+                            <small>Đã dùng trong hạn mức 6.000.000 ₫</small>
+                            <div class="sum">3.600.000 ₫</div>
+                            <div class="bar" aria-hidden="true">
+                                <i></i>
+                            </div>
+                            <div class="row">
+                                <span>Còn lại</span>
+                                <b>2.400.000 ₫</b>
+                            </div>
+                        </figure>
+                    </div>
+                    <div>
+                        <h3>Trước lần mua tiếp theo, xem ngân sách còn bao nhiêu.</h3>
+                        <p>Đặt hạn mức cho tháng. Mỗi khoản chi được ghi vào ví sẽ được tính theo ngày chi, giúp gia đình theo dõi số tiền còn lại.</p>
+                    </div>
+                </article>
+
+                <article class="story" id="bao-cao">
+                    <div class="visual">
+                        <figure class="paper">
+                            <figcaption>Chi theo danh mục · Ví dụ</figcaption>
+                            <div class="mix">
+                                <div class="ring" aria-hidden="true"></div>
+                                <dl>
+                                    <div class="row">
+                                        <dt>Ăn uống</dt>
+                                        <dd>50%</dd>
+                                    </div>
+                                    <div class="row">
+                                        <dt>Nhà ở</dt>
+                                        <dd>30%</dd>
+                                    </div>
+                                    <div class="row">
+                                        <dt>Khác</dt>
+                                        <dd>20%</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </figure>
+                    </div>
+                    <div>
+                        <h3>Nhìn ra khoản chi lớn nhất.</h3>
+                        <p>Xem tổng tiền theo từng danh mục để biết tiền đi đâu. So sánh tiền ăn uống, nhà ở và đi lại trước khi đặt ngân sách tháng sau.</p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="features" id="tinh-nang">
+                <div class="shell">
+                    <h2>Các tính năng trong ví</h2>
+                    <div class="feature-grid">
+                        <article class="feature-card">
+                            <div class="feature-art art-receipt" aria-hidden="true">
+                                <div class="feature-receipt">
+                                    <strong>CHỢ NHÀ</strong>
+                                    <small>Hóa đơn bán lẻ</small>
+                                    <div class="feature-line">
+                                        <span>Rau củ</span>
+                                        <b>45.000</b>
+                                    </div>
+                                    <div class="feature-line">
+                                        <span>Thực phẩm</span>
+                                        <b>140.000</b>
+                                    </div>
+                                    <div class="feature-line receipt-total">
+                                        <span>Tổng</span>
+                                        <b>185.000 ₫</b>
+                                    </div>
+                                    <i class="receipt-barcode"></i>
+                                </div>
+                                <div class="feature-slip">
+                                    <span class="status-dot"></span>
+                                    Đã đọc số tiền
+                                    <b>185.000 ₫</b>
+                                </div>
+                            </div>
+                            <h3>Đọc hóa đơn và QR</h3>
+                            <p>Đọc chữ và quét mã QR từ ảnh hóa đơn đã chọn.</p>
+                        </article>
+                        <article class="feature-card">
+                            <div class="feature-art art-sms" aria-hidden="true">
+                                <div class="sms-message">
+                                    <small>Tin nhắn giao dịch</small>
+                                    <div>
+                                        Tài khoản vừa chi
+                                        <b>70.000 ₫</b>
+                                        tại cửa hàng xăng dầu.
+                                    </div>
+                                </div>
+                                <div class="feature-slip">
+                                    <span class="status-dot"></span>
+                                    Đi lại
+                                    <b>70.000 ₫</b>
+                                </div>
+                            </div>
+                            <h3>Nhập giao dịch từ SMS</h3>
+                            <p>Dán tin nhắn ghi nợ để điền nhanh khoản chi.</p>
+                        </article>
+                        <article class="feature-card">
+                            <div class="feature-art art-category" aria-hidden="true">
+                                <div class="feature-sheet">
+                                    <small>Mô tả khoản chi</small>
+                                    <strong>Đi chợ cuối tuần</strong>
+                                    <div class="category-options">
+                                        <span class="chosen-category">✓ Ăn uống</span>
+                                        <span>Đi lại</span>
+                                        <span>Nhà ở</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3>Gợi ý danh mục</h3>
+                            <p>Dùng mô tả giao dịch để gợi ý nhóm chi phù hợp.</p>
+                        </article>
+                        <article class="feature-card">
+                            <div class="feature-art art-budget" aria-hidden="true">
+                                <div class="feature-sheet budget-sheet">
+                                    <div class="budget-ring">
+                                        <b>60%</b>
+                                    </div>
+                                    <div class="budget-text">
+                                        <small>Ngân sách tháng</small>
+                                        <strong>6.000.000 ₫</strong>
+                                    </div>
+                                    <div class="budget-balance">
+                                        <span>Còn lại</span>
+                                        <b>2.400.000 ₫</b>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3>Ngân sách theo tháng</h3>
+                            <p>Đặt hạn mức và theo dõi số tiền đã sử dụng.</p>
+                        </article>
+                        <article class="feature-card">
+                            <div class="feature-art art-search" aria-hidden="true">
+                                <div class="feature-sheet">
+                                    <div class="search-example">
+                                        <i class="search-lens"></i>
+                                        <b>Đi chợ</b>
+                                    </div>
+                                    <div class="feature-line">
+                                        <span>Đi chợ cuối tuần</span>
+                                        <b>185.000 ₫</b>
+                                    </div>
+                                    <div class="feature-line">
+                                        <span>Đi chợ sáng</span>
+                                        <b>92.000 ₫</b>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3>Tra giao dịch gần đây</h3>
+                            <p>Tìm khoản đã ghi bằng mô tả hoặc danh mục.</p>
+                        </article>
+                        <article class="feature-card" id="hoi-ve-vi">
+                            <div class="feature-art art-chat" aria-hidden="true">
+                                <div class="feature-dialog">
+                                    <div class="feature-question">Tuần trước nhà mình chi ăn uống bao nhiêu?</div>
+                                    <div class="feature-answer">
+                                        <small>Sổ Nhà</small>
+                                        <span>Tổng chi ăn uống</span>
+                                        <strong>835.000 ₫</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3>Trợ lý chi tiêu</h3>
+                            <p>Hỏi bằng tiếng Việt, chẳng hạn “Tuần trước chi ăn uống bao nhiêu?”.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="shell reviews" aria-labelledby="cam-nhan">
+                <h2 id="cam-nhan">Cảm nhận người dùng</h2>
+                <p class="note">Nhận xét minh họa cho bản demo Sổ Nhà.</p>
+                <div class="review-grid">
+                    <figure>
+                        <blockquote>“Đi chợ về, mình chụp hóa đơn rồi kiểm tra lại số tiền trước khi lưu. Đỡ phải ngồi gõ lại từng con số.”</blockquote>
+                        <figcaption>Về tính năng đọc hóa đơn</figcaption>
+                    </figure>
+                    <figure>
+                        <blockquote>“Trước khi mua đồ cuối tuần, mình thường mở ví xem ngân sách tháng còn bao nhiêu. Nhìn con số đó là dễ quyết định hơn.”</blockquote>
+                        <figcaption>Về ngân sách gia đình</figcaption>
+                    </figure>
+                    <figure>
+                        <blockquote>“Muốn biết tuần trước nhà mình tốn bao nhiêu tiền ăn, mình hỏi thẳng trong ví. Khỏi phải mở từng giao dịch để cộng.”</blockquote>
+                        <figcaption>Về trợ lý chi tiêu</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="shell questions" id="huong-dan">
+                <h2>Lần đầu dùng Sổ Nhà?</h2>
+                <div class="answers">
+                    <details open>
+                        <summary>Tôi bắt đầu ghi chi ở đâu?</summary>
+                        <p>Đăng ký tài khoản, mở ví và chọn Thêm khoản chi. Bạn có thể nhập tay, chọn ảnh hoặc dán tin nhắn ngân hàng.</p>
+                    </details>
+                    <details>
+                        <summary>Nếu hóa đơn đọc nhầm số tiền thì sao?</summary>
+                        <p>Đối chiếu với dòng tổng thanh toán trên giấy rồi sửa trực tiếp số tiền và ngày chi trước khi lưu.</p>
+                    </details>
+                    <details>
+                        <summary>Số liệu trên trang này là của ai?</summary>
+                        <p>Đây là số liệu minh họa. Đăng nhập vào ví để xem các khoản chi của gia đình mình.</p>
+                    </details>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="shell">
+                <strong>Sổ Nhà</strong>
+                <a href="#tinh-nang">Khám phá tính năng ↑</a>
+            </div>
+        </footer>
+    </body>
+</html>

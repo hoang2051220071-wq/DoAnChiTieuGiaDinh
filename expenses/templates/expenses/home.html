@@ -1,0 +1,113 @@
+<!doctype html>
+{% load static tien_te l10n tz %}
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ví gia đình · Sổ Nhà</title>
+<link rel="stylesheet" href="{% static 'expenses/css/home.css' %}">
+<script defer src="{% static 'expenses/js/home.js' %}"></script>
+</head>
+<body><div class="layout"><aside><a class="brand" href="{% url 'trang_chu' %}"><span aria-hidden="true">S</span>Sổ Nhà</a>
+<nav aria-label="Các mục trong ví"><a href="#tong-quan">Tổng quan</a><a href="#them-khoan">Thêm khoản chi</a><a href="#giao-dich">Giao dịch gần đây</a><a href="#ngan-sach">Ngân sách</a><a href="#tro-ly-chi-tieu">Trợ lý chi tiêu</a></nav><div class="account"><b>{{ user.username }}</b><form method="post" action="{% url 'dang_xuat_vi' %}">{% csrf_token %}<button type="submit">Đăng xuất</button></form></div></aside>
+<main data-initial-section="{% if form.errors %}them-khoan{% elif form_ngan_sach.errors %}ngan-sach{% elif tra_loi %}tro-ly-chi-tieu{% else %}tong-quan{% endif %}"><div class="top"><div><small>Ví gia đình · Tháng {% now "m/Y" %}</small><h1 id="page-title">Tổng quan</h1></div><a class="btn" href="#them-khoan">+ Thêm khoản chi</a></div>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<section id="tong-quan"><div class="stats">
+<div class="stat"><small>Tổng chi tháng này</small><strong>{{ tong_thang|tien_viet }} ₫</strong></div>
+<div class="stat"><small>Ngân sách tháng</small><strong>{% if ngan_sach %}{{ ngan_sach.han_muc|tien_viet }} ₫{% else %}Chưa đặt{% endif %}</strong></div>
+<div class="stat"><small>Ngân sách còn lại</small><strong>{% if ngan_sach %}{{ con_lai|tien_viet }} ₫{% else %}—{% endif %}</strong>{% if ngan_sach and con_lai < 0 %}<small class="warning">Đã vượt ngân sách</small>{% endif %}</div></div>
+<div class="card"><h2>Chi theo danh mục</h2>{% for muc in thong_ke %}<div class="category"><div class="item"><span>{{ muc.ten }}</span><b>{{ muc.tong|tien_viet }} ₫</b></div>{% if tong_thang > 0 %}<meter min="0" max="{{ tong_thang|unlocalize }}" value="{{ muc.tong|unlocalize }}" aria-label="{{ muc.ten }}"></meter>{% endif %}</div>{% empty %}<p>Tháng này chưa có khoản chi.</p>{% endfor %}</div></section>
+<section id="ngan-sach" class="card limit"><h2>Hạn mức chi tháng này</h2><form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="loai_form" value="ngan_sach">
+    {{ form_ngan_sach.as_p }}
+    <button type="submit">Lưu ngân sách</button>
+</form>
+
+{% if ngan_sach %}
+    <p>Số tiền còn lại: <strong>{{ con_lai|tien_viet }}</strong> đồng</p> 
+    {% if con_lai < 0 %}
+    <p class="warning">
+        <strong>Bạn đã chi vượt ngân sách tháng này.</strong>
+    </p>
+{% endif %}
+{% endif %}
+</section><section class="card limit" id="them-khoan"><h2>Thông tin khoản chi</h2><form method="post">
+    {% csrf_token %}
+<details class="source"><summary>Đọc ảnh hóa đơn và mã QR</summary><p>
+    <label for="anh-hoa-don">Chọn ảnh hóa đơn</label><br>
+    <input type="file" id="anh-hoa-don" accept="image/png,image/jpeg">
+</p>
+
+<p id="bao-anh" aria-live="polite"></p>
+<img id="xem-hoa-don" alt="Ảnh hóa đơn đã chọn" hidden
+     class="receipt-preview">
+
+
+   
+<p><button type="button" id="nut-doc-hoa-don" data-url="{% url 'doc_hoa_don' %}">Đọc hóa đơn và quét QR</button></p>
+<label for="du-lieu-qr">Nội dung mã QR trên ảnh</label>
+<textarea id="du-lieu-qr" name="du_lieu_qr" rows="2" readonly>{{ request.POST.du_lieu_qr }}</textarea>
+<pre id="ket-qua-ocr" aria-live="polite" class="ocr-output"></pre>
+
+
+
+</details><details class="source"><summary>Nhập từ SMS ngân hàng</summary><label for="noi-dung-sms">Dán SMS giao dịch</label><br>
+    <textarea id="noi-dung-sms" rows="2" cols="45"
+              placeholder="Ví dụ: GD -50,000 VND. So du: 2,350,000 VND"></textarea>
+    <br>
+    <button type="button" id="nut-doc-sms" data-url="{% url 'doc_sms_chi' %}">Đọc SMS</button>
+    <button type="reset">Nhập SMS mới</button>
+    <span id="bao-sms" aria-live="polite"></span>
+</details>
+<div class="fields">{{ form.as_p }}</div>
+    <button type="submit">Lưu khoản chi</button>
+    <button type="button" id="goi-y-danh-muc" data-url="{% url 'goi_y_danh_muc' %}">Gợi ý danh mục</button>
+    <span id="ket-qua-goi-y" aria-live="polite"></span>
+</form>
+
+</section><section class="card" id="giao-dich"><h2>Giao dịch gần đây</h2>
+    <p class="search">
+    <label for="tim-giao-dich">Tìm theo mô tả hoặc danh mục</label>
+    <input type="search" id="tim-giao-dich" placeholder="Ví dụ: mua sữa">
+</p>
+<p id="bao-tim-kiem" hidden>Không tìm thấy giao dịch phù hợp.</p>
+
+<div class="tablebox"><table class="bang-giao-dich">
+    <thead>
+        <tr>
+            <th>Ngày, giờ chi</th>
+            <th>Mô tả</th>
+            <th>Danh mục</th>
+            <th>Lưu lúc</th>
+            <th>Số tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for khoan in giao_dich %}
+            <tr>
+                <td>{{ khoan.ngay_chi|date:"d/m/Y" }}{% if khoan.gio_chi %} · {{ khoan.gio_chi|time:"H:i" }}{% endif %}</td>
+                <td>{{ khoan.mo_ta }}
+                    {% if khoan.du_lieu_qr %}<details><summary>Xem mã QR</summary>
+                        <code class="qr-value">{{ khoan.du_lieu_qr }}</code>
+                    </details>{% endif %}
+                </td>
+                <td>{{ khoan.get_danh_muc_display }}</td>
+                <td>{% if khoan.luu_luc %}{{ khoan.luu_luc|timezone:"Asia/Ho_Chi_Minh"|date:"d/m/Y · H:i" }}{% else %}—{% endif %}</td>
+                <td>{{ khoan.so_tien|tien_viet }} đồng</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">Chưa có khoản chi nào.</td></tr>
+        {% endfor %}
+    </tbody>
+</table></div>
+
+</section><section id="tro-ly-chi-tieu" class="card limit">
+    <h2>Hỏi về ví gia đình</h2>
+    <form method="get" action="#tro-ly-chi-tieu">
+        <label for="cau-hoi">Bạn muốn hỏi gì về ví gia đình?</label><br>
+        <input type="text" id="cau-hoi" name="cau_hoi" value="{{ cau_hoi }}"
+               placeholder="Tuần trước chi ăn uống bao nhiêu?" maxlength="200" size="40" required>
+        <button type="submit">Hỏi trợ lý</button>
+    </form>
+    {% if tra_loi %}<p role="status">{{ tra_loi }}</p>{% endif %}
+</section>
+
+</main></div>
+</body></html>

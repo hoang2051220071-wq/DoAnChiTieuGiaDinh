@@ -1,0 +1,45 @@
+{% extends "expenses/giao_dien_chung.html" %}
+
+{% block title %}
+    {% if la_dang_ky %}Đăng ký{% else %}Đăng nhập{% endif %} · Sổ Nhà
+{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <h1>{% if la_dang_ky %}Tạo ví gia đình{% else %}Đăng nhập vào ví{% endif %}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            {% if la_dang_ky %}
+                {{ form.non_field_errors }}
+            {% else %}
+                <p role="alert">Đăng nhập chưa thành công. Bạn kiểm tra lại tên đăng nhập và mật khẩu nhé.</p>
+            {% endif %}
+        {% endif %}
+
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {% if field.name == "username" %}Tên đăng nhập
+                {% elif field.name == "password" %}Mật khẩu
+                {% else %}{{ field.label }}{% endif %}
+            </label>
+            {{ field }}
+            {{ field.errors }}
+        {% endfor %}
+
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <button type="submit">
+            {% if la_dang_ky %}Đăng ký và mở ví{% else %}Đăng nhập{% endif %}
+        </button>
+    </form>
+
+    {% if la_dang_ky %}
+        <p>Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập</a></p>
+    {% else %}
+        <p>Lần đầu dùng Sổ Nhà? <a href="{% url 'dang_ky' %}">Tạo tài khoản</a></p>
+    {% endif %}
+</section>
+{% endblock %}
