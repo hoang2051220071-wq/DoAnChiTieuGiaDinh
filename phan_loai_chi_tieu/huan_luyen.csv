@@ -534,3 +534,213 @@ trả phí sao lục,khac
 phí thường niên ngân hàng,khac
 phí cấp đổi giấy phép,khac
 phí bảo quản hồ sơ,khac
+ăn sáng,an_uong
+ăn trưa,an_uong
+ăn tối,an_uong
+đi ăn hàng,an_uong
+mua đồ ăn,an_uong
+mua thực phẩm,an_uong
+đi chợ,an_uong
+mua rau củ,an_uong
+thịt cá,an_uong
+gạo nếp,an_uong
+mua sữa tươi,an_uong
+trái cây,an_uong
+bữa cơm gia đình,an_uong
+đặt đồ ăn,an_uong
+tiền quán nhậu,an_uong
+tiền nhà hàng,an_uong
+cafe,an_uong
+cà phê,an_uong
+trà đá,an_uong
+nước giải khát,an_uong
+bánh ngọt,an_uong
+bún phở,an_uong
+mì gói,an_uong
+bia rượu,an_uong
+tiền cơm,an_uong
+siêu thị thực phẩm,an_uong
+mua gia vị,an_uong
+đi lại,di_chuyen
+đổ xăng,di_chuyen
+nạp nhiên liệu,di_chuyen
+tiền xăng,di_chuyen
+đi taxi,di_chuyen
+gọi xe ôm,di_chuyen
+đặt grab,di_chuyen
+vé xe bus,di_chuyen
+vé tàu hỏa,di_chuyen
+vé máy bay,di_chuyen
+phí gửi xe,di_chuyen
+phí cao tốc,di_chuyen
+đăng kiểm xe,di_chuyen
+thay dầu xe máy,di_chuyen
+sửa xe,di_chuyen
+vá lốp,di_chuyen
+rửa xe,di_chuyen
+bảo dưỡng ô tô,di_chuyen
+vé metro,di_chuyen
+thuê xe đi làm,di_chuyen
+vé xe khách,di_chuyen
+vé phà,di_chuyen
+cước vận chuyển người,di_chuyen
+tiền thuê nhà,nha_o
+thuê phòng trọ,nha_o
+tiền thuê căn hộ,nha_o
+đóng tiền trọ,nha_o
+sửa nhà,nha_o
+sơn tường,nha_o
+lắp rèm cửa,nha_o
+thay khóa cửa,nha_o
+tiền đặt cọc nhà,nha_o
+phí quản lý tòa nhà,nha_o
+sửa mái nhà,nha_o
+chống thấm,nha_o
+thông cống,nha_o
+sửa cửa sổ,nha_o
+lắp cửa,nha_o
+tiền nội thất cố định,nha_o
+sửa chữa căn hộ,nha_o
+thuê mặt bằng ở,nha_o
+tiền thuê chỗ ở,nha_o
+tiền điện,dien_nuoc
+hóa đơn điện,dien_nuoc
+thanh toán tiền nước,dien_nuoc
+nước sinh hoạt,dien_nuoc
+đóng điện nước,dien_nuoc
+tiền điện lực,dien_nuoc
+cước wifi,dien_nuoc
+cước internet,dien_nuoc
+cước điện thoại,dien_nuoc
+gói data 4g,dien_nuoc
+tiền gas,dien_nuoc
+bình gas,dien_nuoc
+cước truyền hình,dien_nuoc
+phí mạng,dien_nuoc
+phí viễn thông,dien_nuoc
+nạp tiền sim,dien_nuoc
+tiền điện tháng này,dien_nuoc
+tiền nước máy,dien_nuoc
+phí rác sinh hoạt,dien_nuoc
+đi khám bệnh,suc_khoe
+tiền viện phí,suc_khoe
+tiền thuốc,suc_khoe
+mua thuốc,suc_khoe
+đóng bảo hiểm y tế,suc_khoe
+khám sức khỏe,suc_khoe
+tiêm phòng,suc_khoe
+chụp x quang,suc_khoe
+siêu âm,suc_khoe
+vật lý trị liệu,suc_khoe
+mua khẩu trang y tế,suc_khoe
+thuốc cảm,suc_khoe
+khám mắt,suc_khoe
+chữa răng,suc_khoe
+tiền bác sĩ,suc_khoe
+đi bệnh viện,suc_khoe
+thuốc kê đơn,suc_khoe
+đóng học phí,giao_duc
+tiền học tiếng anh,giao_duc
+mua sách giáo khoa,giao_duc
+mua vở,giao_duc
+dụng cụ học tập,giao_duc
+tiền gia sư,giao_duc
+học ngoại ngữ,giao_duc
+lệ phí thi,giao_duc
+đóng tiền trường,giao_duc
+khóa học trực tuyến,giao_duc
+học nghề,giao_duc
+giáo trình,giao_duc
+tài liệu học,giao_duc
+đồng phục học sinh,giao_duc
+tiền lớp học,giao_duc
+mua bút viết,giao_duc
+học đàn,giao_duc
+học lập trình,giao_duc
+luyện thi,giao_duc
+tiền nhà trẻ,giao_duc
+học phí đại học,giao_duc
+mua áo quần,mua_sam
+mua quần áo,mua_sam
+mua giày dép,mua_sam
+mua điện thoại,mua_sam
+mua laptop,mua_sam
+mua túi xách,mua_sam
+mua đồ gia dụng,mua_sam
+mua tủ lạnh,mua_sam
+mua máy giặt,mua_sam
+mua chăn ga,mua_sam
+mua dầu gội,mua_sam
+mua xà phòng,mua_sam
+mua bàn chải,mua_sam
+mua đồng hồ,mua_sam
+mua tai nghe,mua_sam
+mua phụ kiện,mua_sam
+mua máy tính,mua_sam
+mua đồ dùng cá nhân,mua_sam
+mua kính thời trang,mua_sam
+mua nước hoa,mua_sam
+shopping,mua_sam
+mua hàng online,mua_sam
+đi xem phim,giai_tri
+vé rạp chiếu phim,giai_tri
+vé ca nhạc,giai_tri
+đi du lịch,giai_tri
+vé công viên,giai_tri
+đi chơi,giai_tri
+vé concert,giai_tri
+đi karaoke,giai_tri
+chơi game,giai_tri
+nạp game,giai_tri
+thuê sân bóng,giai_tri
+vé giải trí,giai_tri
+phí netflix,giai_tri
+đăng ký spotify,giai_tri
+đi bơi,giai_tri
+vé bảo tàng,giai_tri
+đi picnic,giai_tri
+đi sở thú,giai_tri
+vé khu vui chơi,giai_tri
+đi nghỉ dưỡng,giai_tri
+mua trò chơi,giai_tri
+vé kịch,giai_tri
+mua quà sinh nhật,qua_tang
+quà cưới,qua_tang
+mừng cưới,qua_tang
+tiền mừng tuổi,qua_tang
+lì xì,qua_tang
+quà tết,qua_tang
+tặng hoa,qua_tang
+hoa sinh nhật,qua_tang
+quà kỷ niệm,qua_tang
+quà cho mẹ,qua_tang
+quà cho bố,qua_tang
+quà cảm ơn,qua_tang
+quà ngày lễ,qua_tang
+quà giáng sinh,qua_tang
+quà tặng bạn bè,qua_tang
+biếu tiền,qua_tang
+mừng tân gia,qua_tang
+quà trung thu,qua_tang
+mua quà,qua_tang
+phí dịch vụ ngân hàng,khac
+phí chuyển khoản,khac
+phí thường niên,khac
+phí hồ sơ,khac
+phí công chứng,khac
+chi phí phát sinh,khac
+khoản chi khác,khac
+ủng hộ từ thiện,khac
+nộp phạt,khac
+phí làm căn cước,khac
+lệ phí hộ chiếu,khac
+phí giấy tờ,khac
+đóng hội phí,khac
+tiền quyên góp,khac
+phí bảo hiểm nhân thọ,khac
+phí bưu điện,khac
+cước gửi hàng,khac
+chi phí không rõ,khac
+phí giao dịch,khac
+phí sao kê,khac
+phí photo giấy tờ,khac

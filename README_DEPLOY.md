@@ -1,4 +1,6 @@
 # Sổ Nhà – Deploy Django miễn phí
+
+**Bản v2: xem README_UPDATE_V2.md để cập nhật và kiểm thử; không tạo lại dịch vụ đang dùng.**
 Bản chuẩn bị deploy từ dự án gốc. Giữ mã giao diện, AI, SMS, QR, OCR và hỏi đáp. Không chứa cơ sở dữ liệu cá nhân cũ hay khóa bí mật cũ.
 
 ## 1. GitHub

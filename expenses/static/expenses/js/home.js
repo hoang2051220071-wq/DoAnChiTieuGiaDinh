@@ -208,12 +208,13 @@ nutDocSms.addEventListener("click", async function () {
             return;
         }
 
+        if (document.getElementById("noi-dung-sms").value.trim() !== noiDung) return;
         form.elements["so_tien"].value = data.so_tien;
         if (data.ngay_chi) {
             form.elements["ngay_chi"].value = data.ngay_chi;
 }
         const oMoTa = form.elements["mo_ta"];
-        if (data.mo_ta && !oMoTa.value.trim()) {
+        if (data.mo_ta) {
             oMoTa.value = data.mo_ta;
             nutGoiY.click();
 }

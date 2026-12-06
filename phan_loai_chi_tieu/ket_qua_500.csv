@@ -7,14 +7,14 @@ qua tang sinh nhat em gai,qua_tang,qua_tang,1
 Gạo thơm 5 ký,an_uong,an_uong,1
 Phí báo biến động số dư SMS,khac,khac,1
 Đóng góp quỹ vì người nghèo,khac,khac,1
-Bộ câu hỏi ôn thi cuối kỳ,giao_duc,giai_tri,0
+Bộ câu hỏi ôn thi cuối kỳ,giao_duc,giao_duc,1
 Chuyển quà cưới cho chị,qua_tang,qua_tang,1
 Đăng ký lớp tiếng Nhật,giao_duc,giao_duc,1
 Túi đeo chéo,mua_sam,mua_sam,1
-Đóng tiền căn hộ kỳ này,nha_o,dien_nuoc,0
+Đóng tiền căn hộ kỳ này,nha_o,nha_o,1
 Ủng hộ quỹ cứu trợ lũ lụt,khac,khac,1
 Trả phí sử dụng nước máy,dien_nuoc,dien_nuoc,1
-Thanh toán viện phí,suc_khoe,khac,0
+Thanh toán viện phí,suc_khoe,suc_khoe,1
 Nộp cước nước qua app,dien_nuoc,dien_nuoc,1
 Tai nghe bluetooth,mua_sam,mua_sam,1
 Phí chậm thanh toán thẻ,khac,khac,1
@@ -60,13 +60,13 @@ Tiền công lợp mái,nha_o,nha_o,1
 Sơn lại hàng rào,nha_o,nha_o,1
 Thẻ thư viện đại học,giao_duc,giao_duc,1
 Thuê lều đi cắm trại,giai_tri,giai_tri,1
-Nạp thẻ metro,di_chuyen,khac,0
+Nạp thẻ metro,di_chuyen,di_chuyen,1
 Hai ổ bánh mì trứng,an_uong,an_uong,1
 Tiền điện sinh hoạt,dien_nuoc,dien_nuoc,1
-Mua đậu hũ non,an_uong,an_uong,1
+Mua đậu hũ non,an_uong,mua_sam,0
 Pizza đặt về ăn tối,an_uong,an_uong,1
 Phí duy trì tài khoản ngân hàng,khac,khac,1
-Bó hướng dương cho bạn ra trường,qua_tang,an_uong,0
+Bó hướng dương cho bạn ra trường,qua_tang,giao_duc,0
 Tiền giờ chơi bi da,giai_tri,giai_tri,1
 Nước rửa bát,mua_sam,mua_sam,1
 Áo len đầu mùa,mua_sam,mua_sam,1
@@ -88,12 +88,12 @@ In luận văn tốt nghiệp,giao_duc,giao_duc,1
 Tiền giường bệnh,suc_khoe,suc_khoe,1
 Cấp nước báo thu tháng ba,dien_nuoc,dien_nuoc,1
 Chủ nhà thu điện cuối tháng,dien_nuoc,dien_nuoc,1
-Đóng tiền gia sư,giao_duc,dien_nuoc,0
+Đóng tiền gia sư,giao_duc,giao_duc,1
 Lon nước ngọt bữa trưa,an_uong,an_uong,1
 Tấm thảm lau chân,mua_sam,mua_sam,1
 Bún thịt nướng phần lớn,an_uong,an_uong,1
 EVNHCMC trích nợ tự động,dien_nuoc,dien_nuoc,1
-Vé đi vòng quay khổng lồ,giai_tri,mua_sam,0
+Vé đi vòng quay khổng lồ,giai_tri,giai_tri,1
 Vé tàu đi Huế,di_chuyen,di_chuyen,1
 Bắp rang ăn ở nhà,an_uong,an_uong,1
 Dịch vụ chăm sóc vết mổ,suc_khoe,suc_khoe,1
@@ -102,12 +102,12 @@ Thay khóa cửa chính,nha_o,nha_o,1
 Cơm gà mang về,an_uong,an_uong,1
 Combo dầu gội,mua_sam,mua_sam,1
 Son dưỡng môi,mua_sam,mua_sam,1
-Xăng cho chuyến đi làm,di_chuyen,khac,0
+Xăng cho chuyến đi làm,di_chuyen,di_chuyen,1
 Gọi thợ sửa mái nhà,nha_o,nha_o,1
 Quà tốt nghiệp cho em,qua_tang,qua_tang,1
-Mua nồi cơm điện,mua_sam,dien_nuoc,0
+Mua nồi cơm điện,mua_sam,mua_sam,1
 Thuê thợ lắp vách ngăn,nha_o,nha_o,1
-Vỏ bảo vệ điện thoại,mua_sam,mua_sam,1
+Vỏ bảo vệ điện thoại,mua_sam,giao_duc,0
 Vé lễ hội ánh sáng,giai_tri,giai_tri,1
 Mua đồng hồ làm quà cho ba,qua_tang,qua_tang,1
 Đăng ký môn học hè,giao_duc,giao_duc,1
@@ -143,7 +143,7 @@ Lát lại gạch nhà tắm,nha_o,nha_o,1
 Lệ phí đổi căn cước hết hạn,khac,khac,1
 Taxi ra sân bay,di_chuyen,di_chuyen,1
 Đo khúc xạ,suc_khoe,suc_khoe,1
-Thắt lưng đi làm,mua_sam,an_uong,0
+Thắt lưng đi làm,mua_sam,nha_o,0
 Thuê máy hút bụi để dọn nhà,nha_o,nha_o,1
 Tái khám sau mổ,suc_khoe,suc_khoe,1
 Khóa tin học văn phòng,giao_duc,giao_duc,1
@@ -163,7 +163,7 @@ Vé tham dự hội sách để vui chơi,giai_tri,giai_tri,1
 Điện theo đồng hồ riêng,dien_nuoc,dien_nuoc,1
 Đóng gộp điện nước hai tháng,dien_nuoc,dien_nuoc,1
 Làm trần phòng ngủ,nha_o,nha_o,1
-Đặt hàng bộ bát đĩa,mua_sam,di_chuyen,0
+Đặt hàng bộ bát đĩa,mua_sam,an_uong,0
 Cháo sườn cho bà,an_uong,an_uong,1
 dong hoc phi dai hoc,giao_duc,giao_duc,1
 Thay chuột máy tính bằng chuột mới,mua_sam,mua_sam,1
@@ -179,7 +179,7 @@ Phí quản lý chung cư,nha_o,nha_o,1
 Sửa cửa cuốn nhà xe,nha_o,nha_o,1
 Thay bồn cầu ở nhà,nha_o,nha_o,1
 Vé vào hồ bơi cuối tuần,giai_tri,giai_tri,1
-Chi phí chơi phòng thoát hiểm,giai_tri,giai_tri,1
+Chi phí chơi phòng thoát hiểm,giai_tri,khac,0
 Gói phim trực tuyến,giai_tri,giai_tri,1
 Học phí lớp nhạc lý,giao_duc,giao_duc,1
 Thuốc dạ dày,suc_khoe,suc_khoe,1
@@ -196,14 +196,14 @@ le phi cap lai giay to,khac,khac,1
 Voucher tặng sinh nhật bạn,qua_tang,qua_tang,1
 Sạc pin xe điện ở trạm,di_chuyen,di_chuyen,1
 Hủ tiếu cho cả nhà,an_uong,an_uong,1
-Lọ nước muối rửa mũi,suc_khoe,an_uong,0
+Lọ nước muối rửa mũi,suc_khoe,mua_sam,0
 Mừng tuổi bố mẹ,qua_tang,qua_tang,1
 Phí buffet cho hai người,an_uong,an_uong,1
 Bơm lốp xe hơi,di_chuyen,di_chuyen,1
 Bữa trưa ở căn tin,an_uong,an_uong,1
 Quà thăm bạn mới sinh,qua_tang,qua_tang,1
 Tiền đóng hội phí tổ dân phố,khac,khac,1
-Thuê ô tô tự lái,di_chuyen,khac,0
+Thuê ô tô tự lái,di_chuyen,di_chuyen,1
 Phí xác nhận số dư,khac,khac,1
 Dán miếng giảm đau,suc_khoe,suc_khoe,1
 Bạc xỉu quán quen,an_uong,an_uong,1
@@ -236,9 +236,9 @@ Mua trò chơi trên Steam,giai_tri,giai_tri,1
 Ba ký cá tươi,an_uong,an_uong,1
 Diệt mối trong nhà,nha_o,nha_o,1
 Phí cao tốc đoạn về,di_chuyen,di_chuyen,1
-Sữa tươi cho bữa phụ,an_uong,qua_tang,0
+Sữa tươi cho bữa phụ,an_uong,an_uong,1
 Phí kéo xe về gara,di_chuyen,di_chuyen,1
-Ck tiền đồ ăn giao tận nhà,an_uong,qua_tang,0
+Ck tiền đồ ăn giao tận nhà,an_uong,an_uong,1
 Cà phê đá ít đường,an_uong,an_uong,1
 Phí cấp lại thẻ ATM,khac,khac,1
 Sửa ống xả bồn rửa,nha_o,nha_o,1
@@ -254,10 +254,10 @@ Thuê thợ khoan tường,nha_o,nha_o,1
 Quà chúc mừng thăng chức,qua_tang,qua_tang,1
 Hoa mừng khai trương tiệm,qua_tang,qua_tang,1
 Mua xèng chơi game,giai_tri,giai_tri,1
-Tắm và cắt lông cho cún,khac,khac,1
+Tắm và cắt lông cho cún,khac,nha_o,0
 Nước giặt và nước xả,mua_sam,dien_nuoc,0
 Nước mía mang đi,an_uong,an_uong,1
-Chảo chống dính,mua_sam,mua_sam,1
+Chảo chống dính,mua_sam,nha_o,0
 Trả phí nền tảng học trực tuyến,giao_duc,giao_duc,1
 Bình giữ nhiệt,mua_sam,suc_khoe,0
 Nộp phí phúc khảo bài thi,giao_duc,giao_duc,1
@@ -284,9 +284,9 @@ Tiền học đàn của bé,giao_duc,giao_duc,1
 Sửa nền gạch bị phồng,nha_o,nha_o,1
 Bàn phím không dây,mua_sam,mua_sam,1
 ck tien phong tro,nha_o,nha_o,1
-Đo điện tim,suc_khoe,suc_khoe,1
+Đo điện tim,suc_khoe,dien_nuoc,0
 Quà tri ân người hướng dẫn,qua_tang,qua_tang,1
-Chi phí lọc máu,suc_khoe,di_chuyen,0
+Chi phí lọc máu,suc_khoe,khac,0
 Đổi vòi lavabo bị gãy,nha_o,nha_o,1
 Thuê sân cầu lông cuối tuần,giai_tri,giai_tri,1
 Bộ lọ đựng gia vị,mua_sam,mua_sam,1
@@ -294,11 +294,11 @@ Mua tập viết lớp một,giao_duc,giao_duc,1
 banh mi va sua dau nanh,an_uong,an_uong,1
 Phí dọn căn hộ,nha_o,nha_o,1
 Giáo trình toán cao cấp,giao_duc,giao_duc,1
-Tiêm nhắc uốn ván,suc_khoe,giai_tri,0
+Tiêm nhắc uốn ván,suc_khoe,suc_khoe,1
 Trả chủ nhà phần nước,dien_nuoc,dien_nuoc,1
 Trám răng hàm,suc_khoe,suc_khoe,1
 Biếu ông bà giỏ trái cây,qua_tang,qua_tang,1
-Bộ ga gối cho bé,mua_sam,giao_duc,0
+Bộ ga gối cho bé,mua_sam,an_uong,0
 Phí hủy dịch vụ viễn thông,khac,khac,1
 Cước Netflix gia đình,giai_tri,giai_tri,1
 Thay gạch sân trước,nha_o,nha_o,1
@@ -306,10 +306,10 @@ Vé bến phà,di_chuyen,di_chuyen,1
 Phí gia hạn tên miền cá nhân,khac,khac,1
 Nước sạch khu dân cư,dien_nuoc,dien_nuoc,1
 Giỏ hoa thăm cô ốm,qua_tang,qua_tang,1
-Mua gói đọc truyện online,giai_tri,giai_tri,1
+Mua gói đọc truyện online,giai_tri,mua_sam,0
 Tiền điện điều hòa tháng nóng,dien_nuoc,dien_nuoc,1
 Sạc dự phòng,mua_sam,mua_sam,1
-Nộp tiền mẫu giáo,giao_duc,nha_o,0
+Nộp tiền mẫu giáo,giao_duc,giao_duc,1
 Thịt heo nấu canh,an_uong,an_uong,1
 Bánh flan tráng miệng,an_uong,an_uong,1
 Quyên góp cho mái ấm,khac,khac,1
@@ -341,7 +341,7 @@ Vé concert ngoài trời,giai_tri,giai_tri,1
 Mua bộ thực hành điện tử cho môn học,giao_duc,giao_duc,1
 Tài liệu luyện thi B1,giao_duc,giao_duc,1
 Trám khe nứt tường,nha_o,nha_o,1
-Mì gói dự trữ,an_uong,mua_sam,0
+Mì gói dự trữ,an_uong,an_uong,1
 Phí in sao kê,khac,khac,1
 Hộp trà biếu thầy,qua_tang,qua_tang,1
 Khám thai định kỳ,suc_khoe,suc_khoe,1
@@ -352,7 +352,7 @@ Phong bao mừng cưới em họ,qua_tang,qua_tang,1
 Phí đường bộ xe nhà,di_chuyen,di_chuyen,1
 Học phí lớp mầm non,giao_duc,giao_duc,1
 Sửa bản lề cửa sổ,nha_o,nha_o,1
-Cá viên chiên trước cổng,an_uong,an_uong,1
+Cá viên chiên trước cổng,an_uong,dien_nuoc,0
 Chi phí nhổ răng khôn,suc_khoe,suc_khoe,1
 Hóa đơn EVN kỳ này,dien_nuoc,dien_nuoc,1
 Cước cấp nước nông thôn,dien_nuoc,dien_nuoc,1
@@ -370,7 +370,7 @@ Nem nướng ăn xế,an_uong,an_uong,1
 Mua bảo hiểm y tế,suc_khoe,suc_khoe,1
 Mua thuốc theo toa,suc_khoe,suc_khoe,1
 Vé chèo thuyền kayak,giai_tri,giai_tri,1
-Miếng dán màn hình,mua_sam,suc_khoe,0
+Miếng dán màn hình,mua_sam,mua_sam,1
 Gói khám sức khỏe công ty cho người thân,suc_khoe,suc_khoe,1
 Thanh toán phần điện vượt định mức,dien_nuoc,dien_nuoc,1
 Vật lý trị liệu đầu gối,suc_khoe,suc_khoe,1
@@ -379,7 +379,7 @@ Giặt rèm tại nhà,nha_o,nha_o,1
 Đặt thức ăn hạt cho chó,khac,an_uong,0
 Bộ chăn ga mới,mua_sam,mua_sam,1
 Chụp X quang chân,suc_khoe,suc_khoe,1
-Trả tiền lớp vẽ thiếu nhi,giao_duc,dien_nuoc,0
+Trả tiền lớp vẽ thiếu nhi,giao_duc,di_chuyen,0
 Hoa tặng mẹ ngày 8/3,qua_tang,qua_tang,1
 Tặng sách nhân ngày sinh nhật,qua_tang,qua_tang,1
 Gói xem bóng đá,giai_tri,giai_tri,1
@@ -398,7 +398,7 @@ Bánh bao nhân thịt,an_uong,an_uong,1
 Nạp tài khoản thu phí đường bộ,di_chuyen,khac,0
 Tiền xe khách liên tỉnh,di_chuyen,di_chuyen,1
 Chia hóa đơn điện với bạn cùng phòng,dien_nuoc,dien_nuoc,1
-Ống hít bác sĩ kê,suc_khoe,an_uong,0
+Ống hít bác sĩ kê,suc_khoe,suc_khoe,1
 Lệ phí đăng ký kết hôn,khac,giao_duc,0
 Hộp xôi trước giờ làm,an_uong,an_uong,1
 Hai chai nước suối,an_uong,an_uong,1
@@ -410,7 +410,7 @@ Khám định kỳ cho mẹ,suc_khoe,suc_khoe,1
 Băng gạc thay vết thương,suc_khoe,suc_khoe,1
 Phí câu cá giải trí,giai_tri,giai_tri,1
 Lấy mẫu xét nghiệm tại nhà,suc_khoe,suc_khoe,1
-Đĩa cơm tấm,an_uong,di_chuyen,0
+Đĩa cơm tấm,an_uong,an_uong,1
 Thuê xe máy hai ngày,di_chuyen,di_chuyen,1
 Ghé tiệm bánh ngọt,an_uong,an_uong,1
 Mừng thôi nôi con bạn,qua_tang,qua_tang,1
@@ -432,8 +432,8 @@ Chuyển tiền mừng tân gia,qua_tang,qua_tang,1
 Thuốc nhỏ mắt theo đơn,suc_khoe,suc_khoe,1
 Gửi xe tháng dưới hầm,di_chuyen,di_chuyen,1
 Phí chuyển phát hồ sơ cá nhân,khac,khac,1
-Đặt đôi giày chạy bộ,mua_sam,mua_sam,1
-Ly sinh tố bơ,an_uong,an_uong,1
+Đặt đôi giày chạy bộ,mua_sam,qua_tang,0
+Ly sinh tố bơ,an_uong,mua_sam,0
 Phí dịch thuật giấy tờ cá nhân,khac,khac,1
 Làm lại cửa cổng,nha_o,nha_o,1
 Bù tiền nước kỳ trước,dien_nuoc,dien_nuoc,1
@@ -453,7 +453,7 @@ Phí lấy lại sim bị mất,khac,khac,1
 Điện lực gửi giấy báo thu,dien_nuoc,dien_nuoc,1
 Vé trượt băng,giai_tri,giai_tri,1
 Mua kem cho hai bé ăn,an_uong,an_uong,1
-Vá trần thạch cao,nha_o,an_uong,0
+Vá trần thạch cao,nha_o,nha_o,1
 Thuê bàn bóng bàn,giai_tri,giai_tri,1
 Góp tiền mua quà lớp tặng cô,qua_tang,qua_tang,1
 Trả tiền thuê căn studio,nha_o,nha_o,1
@@ -468,13 +468,13 @@ Khóa học may cơ bản,giao_duc,giao_duc,1
 Máy xay cầm tay,mua_sam,mua_sam,1
 Cát vệ sinh cho mèo,khac,khac,1
 Đồng hồ báo thức,mua_sam,khac,0
-Trả tiền nhà cho chủ,nha_o,dien_nuoc,0
+Trả tiền nhà cho chủ,nha_o,an_uong,0
 Phí lưu giữ giấy tờ,khac,khac,1
 Trả nợ cước điện,dien_nuoc,dien_nuoc,1
 Xem hài độc thoại,giai_tri,giai_tri,1
 Tiền giữ xe qua đêm,di_chuyen,di_chuyen,1
 Đặt xe đưa bé tới trường,di_chuyen,di_chuyen,1
-Tiền phục hồi chức năng,suc_khoe,qua_tang,0
+Tiền phục hồi chức năng,suc_khoe,suc_khoe,1
 Ghé quán mì Quảng,an_uong,an_uong,1
 Tặng vợ bó hồng,qua_tang,qua_tang,1
 Bộ tua vít gia đình,mua_sam,an_uong,0

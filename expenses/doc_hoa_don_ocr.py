@@ -1,5 +1,6 @@
 
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -55,8 +56,8 @@ def crop(a):
 
 def prep(im):
     g = ImageOps.exif_transpose(im).convert("L")
-    g.thumbnail((2800, 3400))
-    factor = min(4, 2400 / g.width, 4200 / g.height)
+    g.thumbnail((1800, 2400))
+    factor = min(4, 1800 / g.width, 2400 / g.height)
     g = g.resize(
         (round(g.width * factor), round(g.height * factor)), Image.Resampling.LANCZOS
     )
@@ -85,9 +86,9 @@ def money_candidates(text):
     labels = (
         (
             0,
-            r"tong cong tien thanh toan|tong tien thanh toan|tong thanh toan|tong tien|tong con lai",
+            r"tong cong tien thanh toan|tong tien thanh toan|tong thanh toan|tong tien|tong con lai|thanh toan|khach phai tra|can thanh toan|amount due|grand total|total due|total",
         ),
-        (1, r"tong\s*\(?tam tinh\)?|tong cong|cong tien hang"),
+        (1, r"tong\s*\(?tam tinh\)?|tong cong|cong tien hang|tam tinh|subtotal"),
     )
     lines = [line.strip() for line in fold(text).splitlines() if line.strip()]
     for index, line in enumerate(lines):
@@ -215,7 +216,7 @@ def run_ocr(image, executable, mode):
     data = io.BytesIO()
     image.save(data, "PNG")
     proc = subprocess.run(
-        [executable, "stdin", "stdout", "-l", "vie", "--psm", str(mode)],
+        [executable, "stdin", "stdout", "-l", os.environ.get("TESSERACT_LANG", "vie+eng"), "--psm", str(mode)],
         input=data.getvalue(),
         capture_output=True,
         timeout=30,
@@ -237,7 +238,7 @@ def doc_hoa_don(request):
                     {"loi": "Ảnh quá lớn. Hãy cắt sát tờ hóa đơn."}, status=400
                 )
             image = ImageOps.exif_transpose(source).convert("RGB")
-            image.thumbnail((3200, 3600))
+            image.thumbnail((2000, 2600))
             paper = Image.fromarray(crop(np.asarray(image)))
     except (
         UnidentifiedImageError,
@@ -253,7 +254,7 @@ def doc_hoa_don(request):
 
     qr = decode_qr(image)
     gray = paper.convert("L")
-    scale = min(2, 4200 / max(gray.size))
+    scale = min(2, 2600 / max(gray.size))
     gray = gray.resize(
         (max(1, round(gray.width * scale)), max(1, round(gray.height * scale))),
         Image.Resampling.LANCZOS,

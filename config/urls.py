@@ -21,7 +21,13 @@ from expenses.views import home, doc_sms_chi, dang_ky
 from phan_loai_chi_tieu.django_views import goi_y_ai
 from django.contrib.auth.views import LoginView, LogoutView
 from expenses.doc_hoa_don_ocr import doc_hoa_don
+from expenses import wallets, pwa
 urlpatterns = [
+    path("vi/chon/", wallets.select_wallet, name="select_wallet"),
+    path("vi/tao/", wallets.create_wallet, name="create_wallet"),
+    path("vi/ma-moi/", wallets.generate_invite, name="generate_invite"),
+    path("vi/tham-gia/", wallets.join_wallet, name="join_wallet"),
+    path("service-worker.js", pwa.service_worker, name="service_worker"),
     path(
         "",
         TemplateView.as_view(template_name="expenses/trang_chu.html"),
