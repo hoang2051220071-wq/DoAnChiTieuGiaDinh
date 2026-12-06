@@ -1,26 +1,32 @@
 <!doctype html>
 {% load static tien_te l10n tz %}
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ví gia đình · Sổ Nhà</title>
-<link rel="stylesheet" href="{% static 'expenses/css/home.css' %}?v=2">
-<script defer src="{% static 'expenses/js/home.js' %}?v=2"></script>
+<link rel="stylesheet" href="{% static 'expenses/css/home.css' %}?v=3">
+<script defer src="{% static 'expenses/js/home.js' %}?v=3"></script>
 {% include "expenses/pwa_head.html" %}
 </head>
 <body><div class="layout"><aside><a class="brand" href="{% url 'trang_chu' %}"><span aria-hidden="true">S</span>Sổ Nhà</a>
-<nav aria-label="Các mục trong ví"><a href="#tong-quan">Tổng quan</a><a href="#them-khoan">Thêm khoản chi</a><a href="#giao-dich">Giao dịch gần đây</a><a href="#ngan-sach">Ngân sách</a><a href="#tro-ly-chi-tieu">Trợ lý chi tiêu</a><a href="#vi-gia-dinh">Ví gia đình</a></nav><div class="account"><b>{{ user.username }}</b><form method="post" action="{% url 'dang_xuat_vi' %}">{% csrf_token %}<button type="submit">Đăng xuất</button></form></div></aside>
-<main data-initial-section="{% if form.errors %}them-khoan{% elif form_ngan_sach.errors %}ngan-sach{% elif tra_loi %}tro-ly-chi-tieu{% else %}tong-quan{% endif %}"><div class="top"><div><small>{{ vi.ten }} · Tháng {% now "m/Y" %}</small><h1 id="page-title">Tổng quan</h1></div><a class="btn" href="#them-khoan">+ Thêm khoản chi</a></div>
+<nav aria-label="Các mục trong ví"><a href="#tong-quan">Tổng quan</a><a href="#them-khoan">Thêm khoản chi</a><a href="#them-thu">Thêm khoản thu</a><a href="#giao-dich">Giao dịch thu chi</a><a href="#ngan-sach">Ngân sách</a><a href="#tro-ly-chi-tieu">Trợ lý chi tiêu</a><a href="#vi-gia-dinh">Ví gia đình</a></nav><div class="account"><b>{{ user.username }}</b><form method="post" action="{% url 'dang_xuat_vi' %}">{% csrf_token %}<button type="submit">Đăng xuất</button></form></div></aside>
+<main data-initial-section="{% if form.errors %}them-khoan{% elif form_thu.errors %}them-thu{% elif form_ngan_sach.errors %}ngan-sach{% elif tra_loi %}tro-ly-chi-tieu{% else %}tong-quan{% endif %}"><div class="top"><div><small>{{ vi.ten }} · Tháng {% now "m/Y" %}</small><h1 id="page-title">Tổng quan</h1></div><div class="actions"><a class="btn" href="#them-thu">+ Khoản thu</a><a class="btn" href="#them-khoan">+ Khoản chi</a></div></div>
 {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 <section id="tong-quan"><div class="stats">
+<div class="stat"><small>Tổng thu tháng này</small><strong>{{ tong_thu|tien_viet }} ₫</strong></div>
 <div class="stat"><small>Tổng chi tháng này</small><strong>{{ tong_thang|tien_viet }} ₫</strong></div>
+<div class="stat"><small>Chênh lệch thu − chi tháng này</small><strong>{{ chenh_lech|tien_viet }} ₫</strong></div>
 <div class="stat"><small>Ngân sách tháng</small><strong>{% if ngan_sach %}{{ ngan_sach.han_muc|tien_viet }} ₫{% else %}Chưa đặt{% endif %}</strong></div>
 <div class="stat"><small>Ngân sách còn lại</small><strong>{% if ngan_sach %}{{ con_lai|tien_viet }} ₫{% else %}—{% endif %}</strong>{% if ngan_sach and con_lai < 0 %}<small class="warning">Đã vượt ngân sách</small>{% endif %}</div></div>
+<div class="card"><h2>Thống kê thu chi theo thành viên tháng này</h2>
+<div class="tablebox"><table><thead><tr><th>Người ghi</th><th>Vai trò</th><th>Tổng thu</th><th>Tổng chi</th><th>Chênh lệch</th></tr></thead><tbody>
+{% for m in member_stats %}<tr><td>{{ m.ten }}</td><td>{{ m.status }}</td><td class="income">{{ m.thu|tien_viet }} ₫</td><td class="expense">{{ m.chi|tien_viet }} ₫</td><td>{{ m.chenh_lech|tien_viet }} ₫</td></tr>{% endfor %}
+</tbody></table></div><small>Số liệu tính theo ngày giao dịch trong tháng và tài khoản đã ghi. Khoản chi cũ chưa lưu người ghi được xếp vào nhóm Chưa xác định.</small></div>
 <div class="card"><h2>Gợi ý tiết kiệm</h2><p>{{ savings }}</p></div>
 <div class="card"><h2>Chi theo danh mục</h2>{% for muc in thong_ke %}<div class="category"><div class="item"><span>{{ muc.ten }}</span><b>{{ muc.tong|tien_viet }} ₫</b></div>{% if tong_thang > 0 %}<meter min="0" max="{{ tong_thang|unlocalize }}" value="{{ muc.tong|unlocalize }}" aria-label="{{ muc.ten }}"></meter>{% endif %}</div>{% empty %}<p>Tháng này chưa có khoản chi.</p>{% endfor %}</div></section>
-<section id="ngan-sach" class="card limit"><h2>Hạn mức chi tháng này</h2><form method="post">
+<section id="ngan-sach" class="card limit"><h2>Hạn mức chi tháng này</h2>{% if is_owner %}<form method="post">
     {% csrf_token %}
     <input type="hidden" name="loai_form" value="ngan_sach"><input type="hidden" name="wallet_id" value="{{ vi.pk }}">
     {{ form_ngan_sach.as_p }}
     <button type="submit">Lưu ngân sách</button>
-</form>
+</form>{% else %}<p>Chỉ chủ ví được thay đổi ngân sách. {% if ngan_sach %}Hạn mức: {{ ngan_sach.han_muc|tien_viet }} đồng.{% else %}Chưa đặt ngân sách.{% endif %}</p>{% endif %}
 
 {% if ngan_sach %}
     <p>Đã sử dụng <strong>{{ percent }}%</strong> hạn mức</p>
@@ -67,9 +73,13 @@
     <span id="ket-qua-goi-y" aria-live="polite"></span>
 </form>
 
-</section><section class="card" id="giao-dich"><h2>Giao dịch gần đây</h2>
+</section><section class="card limit" id="them-thu"><h2>Thông tin khoản thu</h2>
+<p class="notice">Ghi lương, thưởng, tiền được tặng hoặc các khoản thu khác. Khoản thu không làm tăng số tiền đã chi trong ngân sách.</p>
+<form method="post" action="#them-thu">{% csrf_token %}<input type="hidden" name="loai_form" value="thu"><input type="hidden" name="wallet_id" value="{{ vi.pk }}">
+<div class="fields">{{ form_thu.as_p }}</div><button type="submit">Lưu khoản thu</button></form>
+</section><section class="card" id="giao-dich"><h2>Giao dịch thu chi</h2>
     <p class="search">
-    <label for="tim-giao-dich">Tìm theo mô tả hoặc danh mục</label>
+    <label for="tim-giao-dich">Tìm theo mô tả, danh mục, người ghi hoặc loại giao dịch</label>
     <input type="search" id="tim-giao-dich" placeholder="Ví dụ: mua sữa">
 </p>
 <p id="bao-tim-kiem" hidden>Không tìm thấy giao dịch phù hợp.</p>
@@ -77,28 +87,28 @@
 <div class="tablebox"><table class="bang-giao-dich">
     <thead>
         <tr>
-            <th>Ngày, giờ chi</th>
+            <th>Ngày giao dịch</th>
             <th>Mô tả</th>
             <th>Danh mục</th>
-            <th>Lưu lúc</th>
+            <th>Loại</th><th>Người ghi</th><th>Lưu lúc</th>
             <th>Số tiền</th>
         </tr>
     </thead>
     <tbody>
-        {% for khoan in giao_dich %}
+        {% for gd in giao_dich %}{% with khoan=gd.row %}
             <tr>
-                <td>{{ khoan.ngay_chi|date:"d/m/Y" }}{% if khoan.gio_chi %} · {{ khoan.gio_chi|time:"H:i" }}{% endif %}</td>
+                <td>{{ gd.ngay|date:"d/m/Y" }}{% if khoan.gio_chi %} · {{ khoan.gio_chi|time:"H:i" }}{% endif %}</td>
                 <td>{{ khoan.mo_ta }}
                     {% if khoan.du_lieu_qr %}<details><summary>Xem mã QR</summary>
                         <code class="qr-value">{{ khoan.du_lieu_qr }}</code>
                     </details>{% endif %}
                 </td>
                 <td>{{ khoan.get_danh_muc_display }}</td>
-                <td>{% if khoan.luu_luc %}{{ khoan.luu_luc|timezone:"Asia/Ho_Chi_Minh"|date:"d/m/Y · H:i" }}{% else %}—{% endif %}</td>
-                <td>{{ khoan.so_tien|tien_viet }} đồng</td>
-            </tr>
+                <td>{% if gd.loai == "thu" %}Thu{% else %}Chi{% endif %}</td><td>{% if khoan.nguoi_tao %}{{ khoan.nguoi_tao.username }}{% else %}Chưa xác định{% endif %}</td><td>{% if khoan.luu_luc %}{{ khoan.luu_luc|timezone:"Asia/Ho_Chi_Minh"|date:"d/m/Y · H:i" }}{% else %}—{% endif %}</td>
+                <td class="{% if gd.loai == "thu" %}income{% else %}expense{% endif %}">{% if gd.loai == "thu" %}+{% else %}−{% endif %}{{ khoan.so_tien|tien_viet }} đồng</td>
+            </tr>{% endwith %}
         {% empty %}
-            <tr><td colspan="5">Chưa có khoản chi nào.</td></tr>
+            <tr><td colspan="7">Chưa có giao dịch nào.</td></tr>
         {% endfor %}
     </tbody>
 </table></div>
@@ -113,7 +123,7 @@
         <button type="submit">Hỏi trợ lý</button>
     </form>
     {% if tra_loi %}<p role="status">{{ tra_loi }}</p><small>{% if mode == "llm" %}LLM → truy vấn đọc có kiểm soát{% else %}Trợ lý nội bộ → truy vấn đọc có kiểm soát{% endif %}</small>{% endif %}
-    <p class="notice">Thử hỏi: “Tháng này chi bao nhiêu?”, “Khoản chi cao nhất tháng này?”, “Ngân sách còn lại bao nhiêu?”</p>
+    <p class="notice">Thử hỏi: “Tháng này chi bao nhiêu?”, “Khoản chi cao nhất tháng này?”, “Ngân sách còn lại bao nhiêu?”, “Tháng này thu nhập bao nhiêu?”, “Chênh lệch thu chi tháng này?”</p>
 </section>
 
 <section id="vi-gia-dinh" class="card limit">
@@ -123,17 +133,20 @@
 {% for wallet in wallets %}<option value="{{ wallet.pk }}" {% if wallet.pk == vi.pk %}selected{% endif %}>{{ wallet.ten }}</option>{% endfor %}
 </select><button type="submit">Đổi ví</button></form>
 <h2 class="subheading">Thành viên của {{ vi.ten }}</h2>
-<ul>{% for member in members %}<li>{{ member }}{% if member == user.username %} (Bạn){% endif %}</li>{% endfor %}</ul>
-<form method="post" action="{% url 'generate_invite' %}">{% csrf_token %}
+<p>Bạn là <strong>{% if is_owner %}Chủ ví{% else %}Thành viên{% endif %}</strong>.</p>
+<ul class="member-list">{% for member in members %}<li><div><strong>{{ member.username }}</strong>{% if member.pk == user.pk %} (Bạn){% endif %} <small>· {% if member.pk == vi.chu_vi_id %}Chủ ví{% else %}Thành viên{% endif %}</small></div>
+{% if is_owner and member.pk != user.pk %}<form method="post" action="{% url 'remove_member' %}" class="remove-form">{% csrf_token %}<input type="hidden" name="wallet_id" value="{{ vi.pk }}"><input type="hidden" name="member_id" value="{{ member.pk }}"><button class="danger" type="submit">Xóa khỏi ví</button></form>{% endif %}</li>{% endfor %}</ul>
+{% if is_owner %}
+<form method="post" action="{% url 'generate_invite' %}">{% csrf_token %}<input type="hidden" name="wallet_id" value="{{ vi.pk }}">
 <button type="submit">Tạo mã mời thành viên</button></form>
-{% if invite %}<label for="invite">Mã mời có hiệu lực 24 giờ. Chỉ gửi cho người bạn tin tưởng.</label><textarea id="invite" readonly rows="4">{{ invite }}</textarea>{% endif %}
+{% if invite %}<label for="invite">Mã mời có hiệu lực 24 giờ. Chỉ gửi cho người bạn tin tưởng.</label><input id="invite" readonly value="{{ invite }}" autocomplete="off">{% endif %}{% endif %}
 <hr><form method="post" action="{% url 'join_wallet' %}">{% csrf_token %}
-<label for="join-code">Tham gia ví khác bằng mã mời</label><textarea name="ma" id="join-code" required maxlength="1000" rows="3"></textarea>
+<label for="join-code">Tham gia ví khác bằng mã mời</label><textarea name="ma" id="join-code" required maxlength="64" rows="2" placeholder="Dán mã 16 ký tự từ chủ ví"></textarea>
 <button type="submit">Tham gia ví</button></form>
 <hr><form method="post" action="{% url 'create_wallet' %}">{% csrf_token %}
 <label for="new-wallet">Tạo ví mới</label><input id="new-wallet" name="ten" maxlength="100" required placeholder="Ví dụ: Gia đình">
 <button type="submit">Tạo ví</button></form>
-<small>Các thành viên của ví có thể xem, thêm khoản chi và chỉnh ngân sách chung.</small>
+<small>Mọi thành viên có thể xem và ghi thu chi chung. Chỉ chủ ví được mời, xóa thành viên và chỉnh ngân sách. Xóa thành viên không xóa giao dịch cũ.</small>
 </section>
 </main></div>
 </body></html>

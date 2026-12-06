@@ -134,7 +134,7 @@ const oTim = document.getElementById("tim-giao-dich");
 
         const moTa = boDauTiengViet(oMoTa.textContent);            
             const danhMuc = boDauTiengViet(dong.cells[2].textContent);
-            dong.hidden = !(moTa.includes(tuKhoa) || danhMuc.includes(tuKhoa));
+            dong.hidden = !boDauTiengViet(dong.textContent).includes(tuKhoa);
             if (!dong.hidden) soDongHien++;
         }
 
@@ -250,3 +250,11 @@ nutDocSms.addEventListener("click", async function () {
     window.addEventListener("hashchange", () => { showPage(); window.scrollTo(0, 0); });
     showPage();
 })();
+
+
+// Xác nhận trước khi thu hồi quyền thành viên.
+document.querySelectorAll(".remove-form").forEach(form => {
+    form.addEventListener("submit", event => {
+        if (!window.confirm("Xóa thành viên khỏi ví? Giao dịch cũ vẫn được giữ.")) event.preventDefault();
+    });
+});

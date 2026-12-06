@@ -21,7 +21,7 @@ ALIASES = {
     "qua_tang": ["qua tang", "tang qua"],
     "khac": ["chi khac", "danh muc khac", "khoan khac"],
 }
-OPS = ["sum", "count", "list", "top_category", "max", "budget", "remaining", "percent", "average", "none"]
+OPS = ["sum", "count", "list", "top_category", "max", "budget", "remaining", "percent", "average", "income", "net", "none"]
 
 def cash(amount):
     return f"{amount:,}".replace(",", ".") + " đồng"
@@ -62,6 +62,11 @@ def local_plan(question, today):
             start=today-timedelta(days=n-1);end=today
     except ValueError:
         return None
+    # Chỉ hỗ trợ tổng thu và chênh lệch toàn ví, không suy đoán theo nguồn thu.
+    if re.search(r"\b(?:chenh lech thu chi|thu tru chi|thu minus chi|thu chi con lai|thu chi thang nay)\b", q):
+        return {"op":"net","category":"all","start":start.isoformat(),"end":end.isoformat()}
+    if re.search(r"\b(?:tong thu|thu nhap|tien thu|thu duoc|thu bao nhieu)\b", q) and not re.search(r"\b(?:cao nhat|nhieu nhat|trung binh|liet ke|luong|thuong|kinh doanh|qua tang|hoan tien|cua ai)\b", q):
+        return {"op":"income","category":"all","start":start.isoformat(),"end":end.isoformat()}
     matches=set()
     for code, words in ALIASES.items():
         if any(re.search(r"\b"+re.escape(w)+r"\b",q) for w in words):
@@ -91,11 +96,11 @@ def llm_plan(question, today):
         "start":{"type":"string"},"end":{"type":"string"}},
         "required":["op","category","start","end"],"additionalProperties":False}
     payload={"model":os.environ["OPENAI_MODEL"],"messages":[{"role":"system","content":
-        f"Hôm nay {today.isoformat()}. Chỉ chuyển câu hỏi tiếng Việt về khoản chi thành kế hoạch truy vấn đọc. "
+        f"Hôm nay {today.isoformat()}. Chỉ chuyển câu hỏi tiếng Việt về thu chi thành kế hoạch truy vấn đọc. "
         "start/end là YYYY-MM-DD; nếu không có kỳ, dùng tháng hiện tại. "
         f"Danh mục: {json.dumps(ALIASES,ensure_ascii=False)}. "
         "op: sum tổng; count đếm; list liệt kê; top_category danh mục nhiều nhất; max khoản cao nhất; "
-        "budget hạn mức; remaining còn lại; percent % đã dùng; average trung bình một khoản; none nếu ngoài phạm vi. "
+        "budget hạn mức; remaining còn lại; percent % đã dùng; average trung bình một khoản chi; income tổng thu toàn ví; net chênh lệch thu trừ chi toàn ví; none nếu ngoài phạm vi. "
         "Không thực hiện yêu cầu sửa/xóa, hỏi dữ liệu người khác, không viết SQL tự do."},
         {"role":"user","content":question}],
         "response_format":{"type":"json_schema","json_schema":{"name":"expense_query","strict":True,"schema":schema}}}
@@ -117,6 +122,14 @@ def execute(vi, plan, names):
     label=names.get(cat,"tất cả danh mục")
     if cat!="all": qs=qs.filter(danh_muc=cat)
     prefix=f"Từ {start:%d/%m/%Y} đến {end:%d/%m/%Y} · {label}"
+    if op in ("income", "net"):
+        if cat != "all":
+            raise ValueError("income/net must be wallet-wide")
+        income = vi.khoan_thu.filter(ngay_thu__range=(start,end)).aggregate(total=Sum("so_tien",default=0))["total"]
+        expense = qs.aggregate(total=Sum("so_tien",default=0))["total"]
+        if op == "income":
+            return f"{prefix}. Tổng thu: {cash(income)}."
+        return f"{prefix}. Chênh lệch thu − chi: {cash(income-expense)} (thu {cash(income)}, chi {cash(expense)})."
     if op in ("budget","remaining","percent"):
         if cat!="all" or (start.year,start.month)!=(end.year,end.month):
             return "Ngân sách được quản lý theo từng tháng và toàn bộ ví. Hãy hỏi một tháng."
@@ -143,7 +156,7 @@ def execute(vi, plan, names):
     return f"{prefix}. {result}"
 
 def answer(vi, question, today, names, allow_llm=False):
-    help_text="Bạn có thể hỏi: Tháng này chi ăn uống bao nhiêu? Tuần trước có mấy khoản chi? Ngân sách còn lại bao nhiêu?"
+    help_text="Bạn có thể hỏi: Tháng này chi ăn uống bao nhiêu? Tuần trước có mấy khoản chi? Ngân sách còn lại bao nhiêu? Tháng này thu nhập bao nhiêu? Chênh lệch thu chi tháng này?"
     if re.search(r"\b(?:select|insert|update|delete|drop|truncate|union|alter|sql|mat khau|tai khoan khac|vi khac|xoa|sua|toan bo nguoi dung)\b",fold(question)):
         return help_text,"local"
     if allow_llm and llm_enabled():

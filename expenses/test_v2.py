@@ -6,16 +6,16 @@ from django.core import signing
 from django.utils import timezone
 from .models import ViGiaDinh, KhoanChi, NganSachThang
 from .assistant import execute, answer
-from .wallets import SALT
+from .wallets import invite_hash
 
 class WalletBudgetTests(TestCase):
     def setUp(self):
         User=get_user_model()
         self.a=User.objects.create_user(username="alice")
         self.b=User.objects.create_user(username="bob")
-        self.wallet=ViGiaDinh.objects.create(ten="Gia dinh")
+        self.wallet=ViGiaDinh.objects.create(ten="Gia dinh", chu_vi=self.a)
         self.wallet.thanh_vien.add(self.a)
-        self.personal=ViGiaDinh.objects.create(ten="Rieng")
+        self.personal=ViGiaDinh.objects.create(ten="Rieng", chu_vi=self.b)
         self.personal.thanh_vien.add(self.b)
         self.client.force_login(self.a)
 

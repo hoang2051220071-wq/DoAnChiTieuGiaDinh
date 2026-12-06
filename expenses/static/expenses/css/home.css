@@ -416,3 +416,13 @@ input[type=checkbox] {display:inline; width:auto; margin:0 8px 0 0;}
     .stats .stat:first-child {grid-column:1/-1;}
     .stat strong {font-size:21px;}
 }
+
+.actions {display:flex;gap:8px;flex-wrap:wrap;}
+.income {color:#12664e;font-weight:650;}
+.expense {color:#97371f;font-weight:650;}
+.member-list {list-style:none;padding:0!important;}
+.member-list li {display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap;}
+#vi-gia-dinh .remove-form {margin:0;}
+button.danger {background:#fff4f2;color:#97371f;border-color:#d8a89e;}
+#invite {font-family:monospace;font-size:20px;letter-spacing:1px;}
+@media(max-width:680px){aside nav {justify-content:flex-start;}}

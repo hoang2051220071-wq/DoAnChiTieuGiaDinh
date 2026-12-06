@@ -1,5 +1,5 @@
 from django import forms
-from .models import KhoanChi, NganSachThang
+from .models import KhoanChi, NganSachThang, KhoanThu
 
 
 class KhoanChiForm(forms.ModelForm):
@@ -24,3 +24,13 @@ class NganSachThangForm(forms.ModelForm):
         model = NganSachThang
         fields = ["han_muc"]
         labels = {"han_muc": "Ngân sách tháng này (đồng)"}
+    
+
+class KhoanThuForm(forms.ModelForm):
+    so_tien = forms.IntegerField(label="Số tiền (đồng)", min_value=1, max_value=10**15)
+
+    class Meta:
+        model = KhoanThu
+        fields = ["mo_ta", "so_tien", "danh_muc", "ngay_thu"]
+        labels = {"mo_ta": "Mô tả khoản thu", "danh_muc": "Nguồn thu", "ngay_thu": "Ngày thu"}
+        widgets = {"ngay_thu": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}

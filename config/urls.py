@@ -27,6 +27,7 @@ urlpatterns = [
     path("vi/tao/", wallets.create_wallet, name="create_wallet"),
     path("vi/ma-moi/", wallets.generate_invite, name="generate_invite"),
     path("vi/tham-gia/", wallets.join_wallet, name="join_wallet"),
+    path("vi/xoa-thanh-vien/", wallets.remove_member, name="remove_member"),
     path("service-worker.js", pwa.service_worker, name="service_worker"),
     path(
         "",
