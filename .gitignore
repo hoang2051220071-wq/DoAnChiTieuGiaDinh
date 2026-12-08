@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3*
+.env
+.env.*
+staticfiles/
+media/
+*.pem
+*.key
+backups/
+deploy/certs/

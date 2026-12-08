@@ -1,0 +1,484 @@
+/* Giao diện quản trị Sổ Nhà */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+    --primary: #17634e;
+    --secondary: #153c31;
+    --accent: #dcfce7;
+    --primary-fg: #fff;
+    --body-fg: #203d34;
+    --body-bg: #f3f7f4;
+    --body-quiet-color: #526c61;
+    --body-loud-color: #17372c;
+    --header-color: #fff;
+    --header-branding-color: #fff;
+    --header-bg: #153c31;
+    --header-link-color: #fff;
+    --breadcrumbs-fg: #d8ece2;
+    --breadcrumbs-link-fg: #fff;
+    --breadcrumbs-bg: #24624e;
+    --link-fg: #126349;
+    --link-hover-color: #0c4634;
+    --link-selected-fg: #174e3b;
+    --hairline-color: #e4eae5;
+    --border-color: #d6e1d9;
+    --darkened-bg: #eaf1ec;
+    --selected-bg: #edf4ef;
+    --selected-row: #e0f1e5;
+    --button-fg: #fff;
+    --button-bg: #17634e;
+    --button-hover-bg: #104d3a;
+    --default-button-bg: #17634e;
+    --default-button-hover-bg: #104d3a;
+    color-scheme: light;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+#header {
+    min-height: 72px;
+    box-sizing: border-box;
+    padding: 15px 28px;
+}
+
+#branding .sonha-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    color: white;
+}
+
+.sonha-logo {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    color: #173e31;
+    background: #d9edab;
+    font-size: 24px;
+}
+
+.sonha-brand small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+    opacity: .85;
+}
+
+#nav-sidebar {
+    background: #153c31;
+    padding: 14px 10px;
+    border-right: 0;
+    color: white;
+}
+
+#nav-sidebar .module,
+#nav-sidebar .module table {
+    background: transparent;
+}
+
+#nav-sidebar .module caption {
+    background: transparent;
+    padding: 12px 10px 7px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-size: 11px;
+    opacity: .85;
+}
+
+#nav-sidebar table th,
+#nav-sidebar table td {
+    border-bottom: 0;
+    padding: 12px 9px;
+}
+
+#nav-sidebar a,
+#nav-sidebar .section:link,
+#nav-sidebar .section:visited {
+    color: white;
+}
+
+#nav-sidebar .current-model,
+#nav-sidebar .current-app .current-model,
+#nav-sidebar tbody tr:hover {
+    background: #315c4d;
+}
+
+#nav-sidebar .current-app {
+    background: transparent;
+}
+
+#nav-filter {
+    padding: 9px;
+    margin: 0 0 8px;
+    border-color: #779b8b;
+    border-radius: 7px;
+    background: #285245;
+    color: white;
+}
+
+#nav-filter::placeholder {
+    color: #d2e9de;
+}
+
+#content {
+    padding: 28px;
+}
+
+.sonha-dashboard #content {
+    max-width: 1440px;
+    margin-inline: auto;
+}
+
+.sonha-heading,
+.sonha-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.sonha-heading {
+    margin-bottom: 24px;
+}
+
+.sonha-heading h1 {
+    margin: 0 0 6px;
+    color: #163b30;
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 720;
+    letter-spacing: -.035em;
+}
+
+.sonha-heading p,
+.sonha-panel p {
+    margin: 0;
+    color: #536c61;
+    font-size: 13px;
+}
+
+.sonha-status {
+    padding: 8px 13px;
+    background: #e0eee5;
+    color: #245e47;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.sonha-stats,
+.sonha-summary {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.sonha-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sonha-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sonha-stat,
+.sonha-panel {
+    border: 1px solid #dce7df;
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.sonha-stat,
+.sonha-stat:visited {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #203d34;
+}
+
+.sonha-stat:first-child {
+    background: #17634e;
+    border-color: #17634e;
+    color: white;
+}
+
+.sonha-stat:hover {
+    box-shadow: 0 5px 18px #214b3020;
+}
+
+.sonha-stat > span {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sonha-stat > strong {
+    font-size: 32px;
+    font-weight: 720;
+    letter-spacing: -.03em;
+}
+
+.sonha-stat small {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    opacity: .85;
+}
+
+.sonha-summary strong {
+    display: block;
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: clamp(16px, 2.1vw, 25px);
+    overflow-wrap: anywhere;
+}
+
+.sonha-income {
+    color: #17634e;
+}
+
+.sonha-expense {
+    color: #9a5e21;
+}
+
+.sonha-panel h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--body-fg);
+}
+
+.sonha-panel-heading p {
+    margin-top: 5px;
+}
+
+.sonha-chart {
+    margin-bottom: 20px;
+}
+
+.sonha-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: #536c61;
+}
+
+.sonha-legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 3px;
+}
+
+.sonha-legend .thu {
+    background: #258166;
+}
+
+.sonha-legend .chi {
+    background: #d5a15d;
+}
+
+.sonha-month {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid #e9efea;
+    font-size: 12px;
+}
+
+.sonha-panel-heading + .sonha-month {
+    margin-top: 20px;
+}
+
+.sonha-bars {
+    display: grid;
+    gap: 7px;
+}
+
+.sonha-bars > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 116px;
+    align-items: center;
+    gap: 10px;
+}
+
+.sonha-bars span {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.sonha-bars progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 11px;
+    border: 0;
+    border-radius: 5px;
+    background: #eef3ee;
+    overflow: hidden;
+}
+
+.sonha-bars progress::-webkit-progress-bar {
+    background: #eef3ee;
+}
+
+.sonha-bars .thu::-webkit-progress-value {
+    background: #258166;
+    border-radius: 5px;
+}
+
+.sonha-bars .chi::-webkit-progress-value {
+    background: #d5a15d;
+    border-radius: 5px;
+}
+
+.sonha-bars .thu::-moz-progress-bar {
+    background: #258166;
+    border-radius: 5px;
+}
+
+.sonha-bars .chi::-moz-progress-bar {
+    background: #d5a15d;
+    border-radius: 5px;
+}
+
+.sonha-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.sonha-users {
+    margin-top: 12px;
+}
+
+.sonha-user,
+.sonha-management > a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5ece6;
+    color: #203d34;
+}
+
+.sonha-user:last-child {
+    border-bottom: 0;
+}
+
+.sonha-avatar {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e0eee5;
+    color: #17634e;
+    font-weight: 700;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+}
+
+.sonha-user-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sonha-user-name small,
+.sonha-management small {
+    display: block;
+    color: #61776d;
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.sonha-tag {
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 20px;
+    background: #f3e3df;
+    color: #8d4b3d;
+}
+
+.sonha-tag.active {
+    background: #e0f1e5;
+    color: #216b49;
+}
+
+.sonha-management > a {
+    justify-content: space-between;
+}
+
+.sonha-management > a:first-of-type {
+    margin-top: 10px;
+}
+
+.sonha-readonly {
+    padding: 13px;
+    background: #edf4ef;
+    border-radius: 9px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #526c61;
+}
+
+@media (max-width: 1100px) {
+    .sonha-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sonha-lower {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    #header {
+        padding: 12px 16px;
+    }
+
+    #content {
+        padding: 16px;
+    }
+
+    .sonha-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .sonha-stat,
+    .sonha-panel {
+        padding: 15px;
+    }
+
+    .sonha-month {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .sonha-bars > div {
+        grid-template-columns: minmax(0, 1fr) 100px;
+        gap: 8px;
+    }
+}
+
+/* Admin dùng tông sáng của Sổ Nhà. */
+.theme-toggle {
+    display: none;
+}

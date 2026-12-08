@@ -1,0 +1,13 @@
+{
+  "samples": 500,
+  "correct": 452,
+  "accuracy_percent": 90.4,
+  "ask_again": 409,
+  "ask_again_percent": 81.8,
+  "accepted": 91,
+  "accepted_correct": 91,
+  "threshold": 0.8,
+  "cold_training_seconds": 0.225,
+  "p50_ms": 5.211,
+  "p95_ms": 6.203
+}

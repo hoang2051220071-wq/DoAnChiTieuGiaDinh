@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% load static i18n %}
+
+{% block title %}
+    {% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'expenses/css/admin.css' %}?v=3">
+{% endblock %}
+
+{% block branding %}
+    <div id="site-name">
+        <a class="sonha-brand" href="{% url 'admin:index' %}">
+            <span class="sonha-logo" aria-hidden="true">S</span>
+            <span>Sổ Nhà <small>Quản trị hệ thống</small></span>
+        </a>
+    </div>
+    {% if user.is_anonymous %}
+        {% include "admin/color_theme_toggle.html" %}
+    {% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block nav-sidebar %}
+    {% include "admin/nav_sidebar.html" %}
+{% endblock %}

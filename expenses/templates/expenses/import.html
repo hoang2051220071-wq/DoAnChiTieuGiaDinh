@@ -1,0 +1,12 @@
+{% load static %}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nhập giao dịch · Sổ Nhà</title><link rel="stylesheet" href="{% static 'expenses/css/home.css' %}"></head>
+<body><div class="layout"><aside><a class="brand" href="{% url 'home' %}"><span>S</span>Sổ Nhà</a><nav><a href="{% url 'home' %}">Tổng quan</a><a href="{% url 'import_upload' vi.pk %}">Nhập CSV / Excel</a></nav></aside><main><small>{{ vi.ten }}</small><h1>Nhập giao dịch CSV / Excel</h1>
+{% for m in messages %}<p role="status">{{ m }}</p>{% endfor %}
+{% if form %}<section class="card"><h2>1. Tải tệp giao dịch</h2><p>CSV UTF-8 hoặc XLSX, tối đa 200 dòng, 1 MB. Số tiền VND nguyên dương, ngày YYYY-MM-DD. Danh mục trống cho khoản chi sẽ được AI gợi ý; nhãn độ tin cậy thấp cần chọn lại.</p><p><a href="{% url 'import_template' %}">Tải CSV mẫu</a></p><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button>Đọc tệp và xem trước</button></form></section>{% endif %}
+{% if batch %}<section class="card"><h2>2. Xem trước và xác nhận</h2><p>{{ batch.get_trang_thai_display }}</p>
+{% if batch.trang_thai == "queued" %}<p>Đang phân tích. <a href="">Tải lại trạng thái</a>.</p>
+{% elif batch.trang_thai == "ready" %}
+<form method="post" action="{% url 'import_confirm' vi.pk batch.pk %}">{% csrf_token %}<div class="tablebox"><table><thead><tr><th>Dòng</th><th>Loại</th><th>Mô tả</th><th>Tiền</th><th>Ngày</th><th>Danh mục</th><th>Kiểm tra</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.line }}</td><td>{{ r.loai }}</td><td>{{ r.mo_ta }}</td><td>{{ r.so_tien }}</td><td>{{ r.ngay }}</td><td>{% if not r.error %}<select name="category_{{ r.line }}" required><option value="">Chọn danh mục</option>{% for code,name in r.choices %}<option value="{{ code }}" {% if r.danh_muc == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}</td><td>{% if r.error %}{{ r.error }}{% elif r.proposal.needs_confirmation %}AI độ tin cậy thấp, cần chọn{% else %}Hợp lệ{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% if has_errors %}<p>Tệp có lỗi. Sửa tệp rồi tải lại.</p>{% else %}<button> Xác nhận lưu toàn bộ </button>{% endif %}</form>
+{% elif batch.trang_thai == "saved" %}<p>Lô này đã nhập, không thể lưu lần nữa.</p>{% else %}<p>Không xử lý được, hãy tải lại tệp.</p>{% endif %}<p><a href="{% url 'import_upload' vi.pk %}">Nhập tệp khác</a></p></section>{% endif %}
+</main></div></body></html>

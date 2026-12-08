@@ -1,0 +1,119 @@
+{% extends "admin/base_site.html" %}
+{% load l10n %}
+
+{% block bodyclass %}{{ block.super }} sonha-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+    <div class="sonha-heading">
+        <div>
+            <h1>Tổng quan hệ thống</h1>
+            <p>Theo dõi dữ liệu Sổ Nhà · Tháng {{ thang_nay }}</p>
+        </div>
+        <span class="sonha-status">● Quản trị viên</span>
+    </div>
+
+    <section class="sonha-stats" aria-label="Số liệu hệ thống">
+        {% for card in cards %}
+            <a class="sonha-stat" href="{{ card.url }}">
+                <span>{{ card.label }}</span>
+                <strong>{{ card.count }}</strong>
+                <small>{{ card.note }} <span aria-hidden="true">↗</span></small>
+            </a>
+        {% endfor %}
+    </section>
+
+    <section class="sonha-summary" aria-label="Tài chính tháng hiện tại">
+        <div class="sonha-panel">
+            <p>Tổng thu tháng này</p>
+            <strong class="sonha-income">{{ tong_thu }}</strong>
+        </div>
+        <div class="sonha-panel">
+            <p>Tổng chi tháng này</p>
+            <strong class="sonha-expense">{{ tong_chi }}</strong>
+        </div>
+        <div class="sonha-panel">
+            <p>Chênh lệch thu chi</p>
+            <strong>{{ chenh_lech }}</strong>
+        </div>
+    </section>
+
+    <section class="sonha-panel sonha-chart">
+        <div class="sonha-panel-heading">
+            <div>
+                <h2>Thống kê thu chi</h2>
+                <p>Sáu tháng gần nhất · đơn vị đồng · theo ngày giao dịch</p>
+            </div>
+            <div class="sonha-legend">
+                <span><i class="thu"></i> Khoản thu</span>
+                <span><i class="chi"></i> Khoản chi</span>
+            </div>
+        </div>
+        {% for row in cac_thang %}
+            <div class="sonha-month">
+                <strong>{{ row.nhan }}</strong>
+                <div class="sonha-bars">
+                    <div>
+                        <progress class="thu" value="{{ row.thu|unlocalize }}" max="{{ chart_max|unlocalize }}" aria-label="Thu tháng {{ row.nhan }}"></progress>
+                        <span>{{ row.thu_text }}</span>
+                    </div>
+                    <div>
+                        <progress class="chi" value="{{ row.chi|unlocalize }}" max="{{ chart_max|unlocalize }}" aria-label="Chi tháng {{ row.nhan }}"></progress>
+                        <span>{{ row.chi_text }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+
+    <div class="sonha-lower">
+        <section class="sonha-panel">
+            <div class="sonha-panel-heading">
+                <h2>Người dùng mới</h2>
+                <a href="{% url 'admin:auth_user_changelist' %}">Xem tất cả →</a>
+            </div>
+            <div class="sonha-users">
+                {% for account in nguoi_dung_gan_day %}
+                    <a class="sonha-user" href="{% url 'admin:auth_user_change' account.pk %}">
+                        <span class="sonha-avatar" aria-hidden="true">{{ account.username|slice:":1"|upper }}</span>
+                        <span class="sonha-user-name">
+                            <strong>{{ account.username }}</strong>
+                            <small>{{ account.date_joined|date:"d/m/Y" }}</small>
+                        </span>
+                        {% if account.is_active %}
+                            <span class="sonha-tag active">Hoạt động</span>
+                        {% else %}
+                            <span class="sonha-tag inactive">Đã khóa</span>
+                        {% endif %}
+                    </a>
+                {% empty %}
+                    <p>Chưa có tài khoản.</p>
+                {% endfor %}
+            </div>
+        </section>
+        <section class="sonha-panel sonha-management">
+            <h2>Quản lý hệ thống</h2>
+            <a href="{% url 'admin:expenses_tailieurag_changelist' %}"><span>Kho kiến thức RAG<small>Nạp, duyệt, thu hồi tài liệu</small></span><span>→</span></a>
+            <a href="{% url 'admin:hieu_nang_v4' %}"><span>Hiệu năng V4<small>Thời gian phản hồi, confidence và kết quả 500 mẫu</small></span><span>→</span></a>
+            <a href="{% url 'admin:expenses_nhatkyai_changelist' %}"><span>Nhật ký AI<small>Không lưu câu hỏi, SMS hoặc mật khẩu</small></span><span>→</span></a>
+            <a href="{% url 'admin:danh_gia_ai' %}">
+                <span>Đánh giá AI<small>Phân loại · OCR · SMS · Chatbot</small></span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a href="{% url 'admin:expenses_ngansachthang_changelist' %}">
+                <span>Ngân sách tháng {{ thang_nay }}<small>{{ ngan_sach_count }} hạn mức đã thiết lập</small></span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a href="{% url 'admin:auth_user_changelist' %}">
+                <span>Tài khoản<small>Tìm kiếm và khóa, mở khóa</small></span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a href="{% url 'admin:auth_group_changelist' %}">
+                <span>Nhóm quyền<small>Quản lý phân quyền Django</small></span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <div class="sonha-readonly">Dữ liệu thu chi và ngân sách chỉ được xem trong khu vực Admin.</div>
+        </section>
+    </div>
+{% endblock %}

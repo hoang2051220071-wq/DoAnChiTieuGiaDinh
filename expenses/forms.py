@@ -1,12 +1,27 @@
 from django import forms
-from .models import KhoanChi, NganSachThang, KhoanThu
+from .models import KhoanChi, NganSachThang, KhoanThu, DanhMucRieng
 
 
-class KhoanChiForm(forms.ModelForm):
+class WalletCategoryForm(forms.ModelForm):
+    def __init__(self, *args, wallet=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.wallet = wallet
+        kind = "chi" if self._meta.model is KhoanChi else "thu"
+        self.fields["danh_muc_rieng"].queryset = DanhMucRieng.objects.filter(vi=wallet, loai=kind) if wallet else DanhMucRieng.objects.none()
+        self.fields["danh_muc_rieng"].required = False
+        self.fields["danh_muc_rieng"].label = "Danh mục riêng (nếu chọn sẽ thay danh mục mặc định)"
+
+    def clean(self):
+        cleaned=super().clean()
+        if cleaned.get("danh_muc_rieng"):
+            cleaned["danh_muc"]="khac"
+        return cleaned
+
+class KhoanChiForm(WalletCategoryForm):
     so_tien = forms.IntegerField(label="Số tiền (đồng)", min_value=1, max_value=10**15)
     class Meta:
         model = KhoanChi
-        fields = ["mo_ta", "so_tien", "danh_muc", "ngay_chi", "gio_chi"]     
+        fields = ["mo_ta", "so_tien", "danh_muc", "danh_muc_rieng", "ngay_chi", "gio_chi"]     
         labels = {
             "danh_muc": "Danh mục",
             "mo_ta": "Mô tả khoản chi",
@@ -26,11 +41,11 @@ class NganSachThangForm(forms.ModelForm):
         labels = {"han_muc": "Ngân sách tháng này (đồng)"}
     
 
-class KhoanThuForm(forms.ModelForm):
+class KhoanThuForm(WalletCategoryForm):
     so_tien = forms.IntegerField(label="Số tiền (đồng)", min_value=1, max_value=10**15)
 
     class Meta:
         model = KhoanThu
-        fields = ["mo_ta", "so_tien", "danh_muc", "ngay_thu"]
+        fields = ["mo_ta", "so_tien", "danh_muc", "danh_muc_rieng", "ngay_thu"]
         labels = {"mo_ta": "Mô tả khoản thu", "danh_muc": "Nguồn thu", "ngay_thu": "Ngày thu"}
         widgets = {"ngay_thu": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}

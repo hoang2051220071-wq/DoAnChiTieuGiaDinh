@@ -76,7 +76,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -154,3 +154,42 @@ STORAGES = {
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
+
+# V4: email đặt lại mật khẩu; localhost mặc định in link ở terminal.
+PASSWORD_RESET_TIMEOUT = 1800
+EMAIL_BACKEND = os.getenv("DJANGO_EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST","localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT","587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER","")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD","")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS","1") == "1"
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL","so-nha@example.invalid")
+
+# V5: API phiên đăng nhập + CSRF; Redis tùy chọn, mặc định DEV chạy đồng bộ.
+INSTALLED_APPS += ["rest_framework"]
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.UserRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {"user": "120/min"},
+}
+REDIS_URL = os.getenv("REDIS_URL", "")
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_RESULT_BACKEND = REDIS_URL or "cache+memory://"
+CELERY_TASK_ALWAYS_EAGER = not bool(REDIS_URL)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_TIME_LIMIT = 120
+CELERY_TASK_SOFT_TIME_LIMIT = 100
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+if REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
+OPENAI_EMBEDDING_MODEL = "text-embedding-3-small"
+# Đặt 1 chỉ khi Admin đã kiểm tra tài liệu không chứa dữ liệu riêng.
+RAG_EMBEDDING_ENABLED = os.getenv("RAG_EMBEDDING_ENABLED", "0") == "1"
+if os.getenv("RESEND_API_KEY"):
+    EMAIL_BACKEND = "expenses.email_backend.ResendBackend"

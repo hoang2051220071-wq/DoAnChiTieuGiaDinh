@@ -12,6 +12,13 @@ from .forms import KhoanChiForm, NganSachThangForm, KhoanThuForm
 from .models import KhoanChi, NganSachThang, ViGiaDinh, KhoanThu
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
+from django import forms
+from .v4_ai import apply_feedback, chat_answer, add_chat_pair, log
+from .models import PhienChat, TinNhanChat, NhatKyAI
+from datetime import timedelta
+from time import perf_counter
+from django.contrib.auth import get_user_model
+from django.http import HttpResponse
 from django.db import transaction
 from django.views.decorators.cache import never_cache
 from .wallets import current_wallet, new_wallet
@@ -40,9 +47,9 @@ def home(request):
     ngan_sach = NganSachThang.objects.filter(
         vi=vi, nam=hom_nay.year, thang=hom_nay.month
     ).first()
-    form = KhoanChiForm(initial={"ngay_chi": hom_nay})
+    form = KhoanChiForm(wallet=vi, initial={"ngay_chi": hom_nay})
     form_ngan_sach = NganSachThangForm(instance=ngan_sach)
-    form_thu = KhoanThuForm(prefix="thu", initial={"ngay_thu": hom_nay})
+    form_thu = KhoanThuForm(wallet=vi, prefix="thu", initial={"ngay_thu": hom_nay})
     if request.method == "POST" and request.POST.get("loai_form") != "tro_ly":
         if request.POST.get("wallet_id") and request.POST.get("wallet_id") != str(vi.pk):
             messages.error(request, "Ví đang sử dụng đã thay đổi. Hãy kiểm tra lại trước khi lưu.")
@@ -58,7 +65,7 @@ def home(request):
                 )
                 return redirect("home")
         elif request.POST.get("loai_form") == "thu":
-            form_thu = KhoanThuForm(request.POST, prefix="thu")
+            form_thu = KhoanThuForm(request.POST, wallet=vi, prefix="thu")
             if form_thu.is_valid():
                 khoan = form_thu.save(commit=False)
                 khoan.vi = vi
@@ -67,18 +74,23 @@ def home(request):
                 messages.success(request, f"Đã lưu khoản thu {tien_viet(khoan.so_tien)}.")
                 return redirect("home")
         else:
-            form = KhoanChiForm(request.POST)
+            form = KhoanChiForm(request.POST, wallet=vi)
             if form.is_valid():
                 khoan = form.save(commit=False)
                 khoan.vi = vi
                 khoan.nguoi_tao = request.user
                 khoan.du_lieu_qr = request.POST.get("du_lieu_qr", "")[:4096]
+                apply_feedback(request,vi,khoan)
                 khoan.save()
                 messages.success(request, f"Đã lưu khoản chi {tien_viet(khoan.so_tien)} ngày {khoan.ngay_chi:%d/%m/%Y}.")
                 return redirect("home")
     giao_dich = []
     for qs, kind, date_field in [(vi.khoan_chi, "chi", "ngay_chi"), (vi.khoan_thu, "thu", "ngay_thu")]:
-        for row in qs.select_related("nguoi_tao").order_by("-" + date_field, "-id")[:50]:
+        kind_filter=request.GET.get("loai","")
+        if kind_filter in ("thu","chi") and kind_filter!=kind: continue
+        keyword=request.GET.get("q","").strip()[:100]
+        if keyword: qs=qs.filter(mo_ta__icontains=keyword)
+        for row in qs.select_related("nguoi_tao","danh_muc_rieng").order_by("-" + date_field, "-id")[:50]:
             giao_dich.append({"row": row, "loai": kind, "ngay": getattr(row, date_field)})
     giao_dich.sort(key=lambda item: (item["ngay"], item["row"].luu_luc.timestamp() if item["row"].luu_luc else float("-inf")), reverse=True)
     giao_dich = giao_dich[:50]
@@ -97,20 +109,32 @@ def home(request):
         if uid == vi.chu_vi_id and uid is not None:
             entry["status"] = "Chủ ví"
         entry["chenh_lech"] = entry["thu"] - entry["chi"]
-    thong_ke = list(chi_trong_thang.values("danh_muc").annotate(tong=Sum("so_tien")).order_by("-tong", "danh_muc"))
+    thong_ke = list(chi_trong_thang.values("danh_muc","danh_muc_rieng__ten").annotate(tong=Sum("so_tien")).order_by("-tong", "danh_muc"))
     ten_danh_muc = dict(KhoanChi._meta.get_field("danh_muc").choices)
     for muc in thong_ke:
-        muc["ten"] = ten_danh_muc[muc["danh_muc"]]
+        muc["ten"] = muc["danh_muc_rieng__ten"] or ten_danh_muc.get(muc["danh_muc"],"Khác")
     questions = request.POST if request.method == "POST" and request.POST.get("loai_form") == "tro_ly" else request.GET
     cau_hoi = questions.get("cau_hoi", "").strip()[:200]
-    percent = round(100 * tong_thang / ngan_sach.han_muc) if ngan_sach and ngan_sach.han_muc else 0
+    percent = (100 * tong_thang // ngan_sach.han_muc) if ngan_sach and ngan_sach.han_muc else 0
     savings = "Đặt ngân sách để theo dõi hạn mức chi." if not ngan_sach else (
         "Đã đạt hoặc vượt hạn mức. Hãy rà soát các khoản không thiết yếu." if percent >= 100 else
         "Đã sử dụng ít nhất 80% ngân sách. Cân nhắc hoãn các khoản chưa cần thiết." if percent >= 80 else
         "Bạn vẫn trong hạn mức. Duy trì ghi chép và dành khoản còn lại cho nhu cầu thiết yếu.")
     if thong_ke:
         savings += f" Danh mục chi nhiều nhất: {thong_ke[0]['ten']} ({tien_viet(thong_ke[0]['tong'])})."
-    tra_loi, mode = answer(vi, cau_hoi, hom_nay, ten_danh_muc, request.method == "POST" and questions.get("llm") == "1") if cau_hoi else ("", "")
+    tra_loi, mode = "", ""
+    if cau_hoi:
+        if request.method == "POST":
+            if questions.get("wallet_id") and questions["wallet_id"]!=str(vi.pk): raise PermissionDenied
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        if NhatKyAI.objects.filter(user=request.user,loai="chat",tao_luc__gte=timezone.now()-timedelta(hours=24)).count()>=50:
+            return HttpResponse("Đã hết 50 câu hỏi trong 24 giờ.",status=429)
+        began=perf_counter()
+        tra_loi,mode=chat_answer(vi,cau_hoi,allow_llm=request.method=="POST" and questions.get("llm")=="1")
+        if request.method=="POST":
+            phien=PhienChat.objects.create(vi=vi,user=request.user,tieu_de=cau_hoi[:100])
+            add_chat_pair(phien,cau_hoi,tra_loi,mode)
+        log(vi,request.user,"chat",began,"ok")
     invite = request.session.pop("invite", "")
     if request.session.pop("invite_wallet", None) != vi.pk or not is_owner:
         invite = ""
@@ -139,11 +163,23 @@ def doc_sms_chi(request):
     return JsonResponse({"so_tien": so_tien, "mo_ta": lay_mo_ta_chi(noi_dung), "ngay_chi": lay_ngay_chi(noi_dung)})
 
 
+class RegistrationForm(UserCreationForm):
+    email=forms.EmailField(label="Email khôi phục mật khẩu", required=False)
+    def clean_email(self):
+        email=self.cleaned_data.get("email","").strip().lower()
+        if email and get_user_model().objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Email này đã được sử dụng.")
+        return email
+    def save(self,commit=True):
+        user=super().save(commit=False);user.email=self.cleaned_data.get("email","")
+        if commit: user.save()
+        return user
+
 def dang_ky(request):
     if request.user.is_authenticated:
         return redirect("home")
 
-    form = UserCreationForm(
+    form = RegistrationForm(
         data=request.POST if request.method == "POST" else None
     )
     form.fields["username"].label = "Tên đăng nhập"

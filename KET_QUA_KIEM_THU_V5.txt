@@ -1,0 +1,35 @@
+SỔ NHÀ — KẾT QUẢ KIỂM THỬ V5, 08/12/2026
+
+1. Django test (Python 3.12, SQLite test độc lập): 46/46 OK, 19,653 giây.
+29 ca hồi quy V4 + 17 ca V5. DRF CRUD/permission/CSRF, summary và chat riêng,
+tool schema hợp lệ/sai, top chi đúng ví, timeout fallback, embedding chỉ tài liệu duyệt,
+CSV preview/confirm/chống ghi lặp, lỗi file, XLSX, worker mất quyền,
+Resend mock, lịch sử mã mời và health check.
+OpenAI/Resend dùng mock HTTP; Celery eager. Không phát sinh phí API.
+
+2. Migration 0010 đến 0013 trên SQLite fixture: khoản chi 100.000 đồng,
+quan hệ thành viên và hash lời mời cũ giữ nguyên. makemigrations --check: không đổi.
+Django check: OK. JS node --check và shell syntax: OK. YAML Compose/Render parse OK.
+
+3. Seed demo SQLite: 2 ví, 6 người dùng, 90 chi + 30 thu, 8 danh mục riêng,
+4 mục tiêu, 3 tài liệu RAG. Không phát hành DB hoặc tài khoản/mật khẩu.
+Bộ 50 câu hỏi độc lập (fixture khác, ngày tham chiếu 06/12/2026): 50/50 khớp
+đáp án tối thiểu, không lộ số 99.999.999 của ví B; không gọi OpenAI.
+Xem kiem_thu/v5_chat/chat_results.json và mã tái lập.
+
+4. Mô hình phân loại giữ nguyên V4: đánh giá trước đây 452/500 = 90,4%;
+409/500 = 81,8% cần xác nhận; 91/91 nhãn đủ ngưỡng đúng trên bộ mẫu.
+Không suy diễn sang giao dịch thật.
+
+5. Benchmark test client V5 (30 lần/loại, đã làm ấm, ms):
+Tổng quan p50=28,78; p95=37,83.
+Gợi ý AI p50=13,11; p95=16,61.
+Trợ lý nội bộ p50=8,15; p95=10,03.
+Không gồm mạng/cold start/dịch vụ AI.
+Gunicorn HTTP local: /, /dang-nhap/, /admin/login/, /healthz/ đều 200.
+Health trả {"status":"ok"} trên SQLite.
+
+6. Chưa xác nhận dịch vụ thật:
+Docker engine/VPS/Nginx-TLS; PostgreSQL/Neon pgvector; Redis broker và worker riêng;
+OpenAI live; email Resend/SMTP live; Render V5 online; lịch backup/restore thật.
+Mã tích hợp và cấu hình đã có; cần cấu hình dịch vụ, quyền truy cập, key và nghiệm thu.

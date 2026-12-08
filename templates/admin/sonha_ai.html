@@ -1,0 +1,93 @@
+{% extends "admin/base_site.html" %}
+{% load static l10n %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'expenses/css/admin_ai.css' %}?v=1">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} sonha-dashboard{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}
+    <div class="breadcrumbs">
+        <a href="{% url 'admin:index' %}">Tổng quan</a> &rsaquo; Đánh giá AI
+    </div>
+{% endblock %}
+
+{% block content %}
+<main class="ai-dashboard">
+    <div class="sonha-heading">
+        <div>
+            <h1>Đánh giá AI</h1>
+            <p>Đối chiếu kết quả kiểm thử với mục tiêu của đồ án Sổ Nhà.</p>
+        </div>
+        <a class="ai-refresh" href="{% url 'admin:danh_gia_ai' %}">↻ Đọc lại kết quả</a>
+    </div>
+
+    <div class="ai-notice">
+        <strong>{{ available_count }}/4 báo cáo đọc được · {{ passed_count }}/4 đạt ngưỡng đã xác minh</strong>
+        <p>Kết quả lấy từ tệp kiểm thử đã lưu, không phải dữ liệu trực tiếp của gia đình.
+        Tỷ lệ đạt trên bộ test không chứng minh độ chính xác trên người dùng thực tế.</p>
+    </div>
+
+    <section class="ai-grid" aria-label="Kết quả theo chức năng">
+        {% for r in reports %}
+            <article class="ai-card">
+                <div class="ai-card-head">
+                    <h2>{{ r.title }}</h2>
+                    <span class="ai-badge {{ r.style }}">{{ r.status }}</span>
+                </div>
+                {% if r.available %}
+                    <strong class="ai-score">{{ r.accuracy|floatformat:2 }}%</strong>
+                    <progress value="{{ r.accuracy|unlocalize }}" max="100" aria-label="Tỷ lệ đúng {{ r.title }}"></progress>
+                    <p>{{ r.correct }}/{{ r.total }} đúng · {{ r.wrong }} sai</p>
+                {% else %}
+                    <strong class="ai-score">—</strong>
+                    <p>Chưa có tỷ lệ đúng.</p>
+                {% endif %}
+                <p class="ai-target">Mục tiêu ≥ {{ r.threshold }}%{% if r.minimum %} · tối thiểu {{ r.minimum }} mẫu{% endif %}</p>
+                <p>{{ r.note }}</p>
+                <details>
+                    <summary>Nguồn kết quả</summary>
+                    <code>{{ r.file }}</code>
+                    {% if r.headers %}<p>Cột CSV: {{ r.headers }}</p>{% endif %}
+                </details>
+            </article>
+        {% endfor %}
+    </section>
+
+    <section class="sonha-panel ai-breakdown">
+        <h2>Phân loại theo 10 danh mục</h2>
+        {% if classification.available %}
+            <p>Tỷ lệ dự đoán đúng trên các mẫu của từng nhãn chuẩn.</p>
+            {% for group in classification.details %}
+                <div class="ai-category">
+                    <strong>{{ group.name }}</strong>
+                    {% if group.total %}
+                        <progress max="100" value="{{ group.accuracy|unlocalize }}" aria-label="{{ group.name }}"></progress>
+                        <span>{{ group.correct }}/{{ group.total }} · {{ group.accuracy|floatformat:1 }}%</span>
+                    {% else %}
+                        <span>Chưa có mẫu</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Chưa đọc được báo cáo phân loại để hiển thị theo danh mục.</p>
+        {% endif %}
+    </section>
+
+    <section class="sonha-panel ai-guide">
+        <h2>Phương pháp đánh giá</h2>
+        <ul>
+            <li>Accuracy = số mẫu dự đoán đúng / tổng số mẫu được đánh giá × 100%.</li>
+            <li>Phân loại: đối chiếu nhãn chuẩn, nhãn dự đoán, 10 danh mục và sự độc lập của tập kiểm thử.</li>
+            <li>OCR/SMS: ưu tiên so sánh số tiền chuẩn với số tiền nhận diện. Nếu chỉ có cột đúng/sai chung thì không xác nhận chỉ tiêu chính xác số tiền.</li>
+            <li>Chatbot: đọc kết quả từng tình huống; không khẳng định đã thử LLM trực tuyến.</li>
+        </ul>
+        <p><strong>Chạy lại đánh giá phân loại:</strong> dùng lệnh trong Terminal:</p>
+        <code>python phan_loai_chi_tieu/danh_gia.py</code>
+        <p>Sau đó bấm “Đọc lại kết quả”. Các bảng CSV OCR, SMS và chatbot do chương trình kiểm thử tương ứng tạo ra.</p>
+    </section>
+</main>
+{% endblock %}

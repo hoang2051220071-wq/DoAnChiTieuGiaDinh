@@ -157,7 +157,7 @@ nutGoiY.addEventListener("click", async function () {
         const response = await fetch(nutGoiY.dataset.url, {
             method: "POST",
             headers: {"X-CSRFToken": form.elements["csrfmiddlewaretoken"].value},
-            body: new URLSearchParams({mo_ta: moTa})
+            body: new URLSearchParams({mo_ta: moTa,wallet_id:form.elements["wallet_id"].value})
         });
         if (!response.ok || response.redirected) throw new Error();
         const data = await response.json();
@@ -169,8 +169,15 @@ nutGoiY.addEventListener("click", async function () {
         if (!Array.from(oDanhMuc.options).some(o => o.value === data.danh_muc)) {
             throw new Error();
         }
-        oDanhMuc.value = data.danh_muc;
-        baoGoiY.textContent = "Gợi ý: " + oDanhMuc.selectedOptions[0].text;
+        const custom=form.elements["danh_muc_rieng"];
+        const score=data.confidence===null?"đã học từ ví":Math.round(data.confidence*100)+"%";
+        if(data.needs_confirmation){
+            baoGoiY.textContent="AI chưa chắc chắn ("+score+"). Gợi ý "+Array.from(oDanhMuc.options).find(o=>o.value===data.danh_muc).text+". Bạn hãy chọn danh mục.";
+            return;
+        }
+        oDanhMuc.value=data.danh_muc;
+        if(custom) custom.value=data.custom_id?String(data.custom_id):"";
+        baoGoiY.textContent="Gợi ý ("+score+"): "+(data.custom_id&&custom?custom.selectedOptions[0].text:oDanhMuc.selectedOptions[0].text);
     } catch {
         baoGoiY.textContent = "Chưa lấy được gợi ý. Bạn có thể chọn danh mục bằng tay.";
     } finally {
@@ -229,7 +236,7 @@ nutDocSms.addEventListener("click", async function () {
 
 // Điều hướng các mục trong ví.
 (() => {
-    const links = Array.from(document.querySelectorAll("aside nav a"));
+    const links = Array.from(document.querySelectorAll("aside nav a[href^='#']"));
     const sections = links.map(link => document.getElementById(link.hash.slice(1)));
     function showPage() {
         let selected = links.find(link => link.hash === location.hash) || links[0];

@@ -39,7 +39,7 @@
     {% if la_dang_ky %}
         <p>Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập</a></p>
     {% else %}
-        <p>Lần đầu dùng Sổ Nhà? <a href="{% url 'dang_ky' %}">Tạo tài khoản</a></p>
+        <p><a href="{% url 'password_reset' %}">Quên mật khẩu?</a></p><p>Lần đầu dùng Sổ Nhà? <a href="{% url 'dang_ky' %}">Tạo tài khoản</a></p>
     {% endif %}
 </section>
 {% endblock %}

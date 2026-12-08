@@ -3,7 +3,7 @@ services:
     name: so-nha
     runtime: docker
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /healthz/
     envVars:
       - key: DJANGO_DEBUG
         value: "0"

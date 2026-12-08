@@ -1,12 +1,12 @@
 <!doctype html>
 {% load static tien_te l10n tz %}
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ví gia đình · Sổ Nhà</title>
-<link rel="stylesheet" href="{% static 'expenses/css/home.css' %}?v=3">
-<script defer src="{% static 'expenses/js/home.js' %}?v=3"></script>
+<link rel="stylesheet" href="{% static 'expenses/css/home.css' %}?v=4">
+<script defer src="{% static 'expenses/js/home.js' %}?v=4"></script>
 {% include "expenses/pwa_head.html" %}
 </head>
 <body><div class="layout"><aside><a class="brand" href="{% url 'trang_chu' %}"><span aria-hidden="true">S</span>Sổ Nhà</a>
-<nav aria-label="Các mục trong ví"><a href="#tong-quan">Tổng quan</a><a href="#them-khoan">Thêm khoản chi</a><a href="#them-thu">Thêm khoản thu</a><a href="#giao-dich">Giao dịch thu chi</a><a href="#ngan-sach">Ngân sách</a><a href="#tro-ly-chi-tieu">Trợ lý chi tiêu</a><a href="#vi-gia-dinh">Ví gia đình</a></nav><div class="account"><b>{{ user.username }}</b><form method="post" action="{% url 'dang_xuat_vi' %}">{% csrf_token %}<button type="submit">Đăng xuất</button></form></div></aside>
+<nav aria-label="Các mục trong ví"><a href="#tong-quan">Tổng quan</a><a href="#them-khoan">Thêm khoản chi</a><a href="#them-thu">Thêm khoản thu</a><a href="#giao-dich">Giao dịch thu chi</a><a href="#ngan-sach">Ngân sách</a><a href="#tro-ly-chi-tieu">Trợ lý chi tiêu</a><a href="#vi-gia-dinh">Ví gia đình</a><a href="{% url 'import_upload' vi.pk %}">Nhập CSV / Excel</a><a href="{% url 'v4_categories' vi.pk %}">Danh mục</a><a href="{% url 'v4_budgets' vi.pk %}">Ngân sách danh mục</a><a href="{% url 'v4_goals' vi.pk %}">Mục tiêu tiết kiệm</a><a href="{% url 'v4_chat' vi.pk %}">Lịch sử AI / RAG</a>{% if user.is_superuser %}<a href="/admin/">Quản trị</a>{% endif %}</nav><div class="account"><b>{{ user.username }}</b><form method="post" action="{% url 'dang_xuat_vi' %}">{% csrf_token %}<button type="submit">Đăng xuất</button></form></div></aside>
 <main data-initial-section="{% if form.errors %}them-khoan{% elif form_thu.errors %}them-thu{% elif form_ngan_sach.errors %}ngan-sach{% elif tra_loi %}tro-ly-chi-tieu{% else %}tong-quan{% endif %}"><div class="top"><div><small>{{ vi.ten }} · Tháng {% now "m/Y" %}</small><h1 id="page-title">Tổng quan</h1></div><div class="actions"><a class="btn" href="#them-thu">+ Khoản thu</a><a class="btn" href="#them-khoan">+ Khoản chi</a></div></div>
 {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 <section id="tong-quan"><div class="stats">
@@ -78,7 +78,7 @@
 <form method="post" action="#them-thu">{% csrf_token %}<input type="hidden" name="loai_form" value="thu"><input type="hidden" name="wallet_id" value="{{ vi.pk }}">
     {% include "expenses/sms_thu.html" %}
 <div class="fields">{{ form_thu.as_p }}</div><button type="submit">Lưu khoản thu</button></form>
-</section><section class="card" id="giao-dich"><h2>Giao dịch thu chi</h2>
+</section><section class="card" id="giao-dich"><h2>Giao dịch thu chi</h2><form method="get" action="{% url 'home' %}#giao-dich"><label>Từ khóa <input name="q" value="{{ request.GET.q }}" maxlength="100"></label><label>Loại giao dịch <select name="loai"><option value="">Tất cả</option><option value="thu" {% if request.GET.loai == 'thu' %}selected{% endif %}>Thu</option><option value="chi" {% if request.GET.loai == 'chi' %}selected{% endif %}>Chi</option></select></label><button>Lọc giao dịch</button></form>
     <p class="search">
     <label for="tim-giao-dich">Tìm theo mô tả, danh mục, người ghi hoặc loại giao dịch</label>
     <input type="search" id="tim-giao-dich" placeholder="Ví dụ: mua sữa">
@@ -92,7 +92,7 @@
             <th>Mô tả</th>
             <th>Danh mục</th>
             <th>Loại</th><th>Người ghi</th><th>Lưu lúc</th>
-            <th>Số tiền</th>
+            <th>Số tiền</th><th>Thao tác</th>
         </tr>
     </thead>
     <tbody>
@@ -104,19 +104,20 @@
                         <code class="qr-value">{{ khoan.du_lieu_qr }}</code>
                     </details>{% endif %}
                 </td>
-                <td>{{ khoan.get_danh_muc_display }}</td>
+                <td>{{ khoan.ten_danh_muc }}</td>
                 <td>{% if gd.loai == "thu" %}Thu{% else %}Chi{% endif %}</td><td>{% if khoan.nguoi_tao %}{{ khoan.nguoi_tao.username }}{% else %}Chưa xác định{% endif %}</td><td>{% if khoan.luu_luc %}{{ khoan.luu_luc|timezone:"Asia/Ho_Chi_Minh"|date:"d/m/Y · H:i" }}{% else %}—{% endif %}</td>
                 <td class="{% if gd.loai == "thu" %}income{% else %}expense{% endif %}">{% if gd.loai == "thu" %}+{% else %}−{% endif %}{{ khoan.so_tien|tien_viet }} đồng</td>
+            <td>{% if is_owner or khoan.nguoi_tao_id == user.pk %}<a href="{% url 'v4_entry_edit' vi.pk gd.loai khoan.pk %}">Sửa</a> · <a href="{% url 'v4_entry_delete' vi.pk gd.loai khoan.pk %}">Xóa</a>{% endif %}</td>
             </tr>{% endwith %}
         {% empty %}
-            <tr><td colspan="7">Chưa có giao dịch nào.</td></tr>
+            <tr><td colspan="8">Chưa có giao dịch nào.</td></tr>
         {% endfor %}
     </tbody>
 </table></div>
 
 </section><section id="tro-ly-chi-tieu" class="card limit">
-    <h2>Hỏi về ví gia đình</h2>
-    <form method="post" action="#tro-ly-chi-tieu">{% csrf_token %}<input type="hidden" name="loai_form" value="tro_ly">
+    <h2>Hỏi về ví gia đình</h2><p><a href="{% url 'v4_chat' vi.pk %}">Lịch sử trò chuyện và kho kiến thức tài chính →</a></p>
+    <form method="post" action="#tro-ly-chi-tieu">{% csrf_token %}<input type="hidden" name="loai_form" value="tro_ly"><input type="hidden" name="wallet_id" value="{{ vi.pk }}">
         <label for="cau-hoi">Bạn muốn hỏi gì về ví gia đình?</label><br>
         <input type="text" id="cau-hoi" name="cau_hoi" value="{{ cau_hoi }}"
                placeholder="Tuần trước chi ăn uống bao nhiêu?" maxlength="200" size="40" required>
@@ -141,6 +142,7 @@
 <form method="post" action="{% url 'generate_invite' %}">{% csrf_token %}<input type="hidden" name="wallet_id" value="{{ vi.pk }}">
 <button type="submit">Tạo mã mời thành viên</button></form>
 {% if invite %}<label for="invite">Mã mời có hiệu lực 24 giờ. Chỉ gửi cho người bạn tin tưởng.</label><input id="invite" readonly value="{{ invite }}" autocomplete="off">{% endif %}{% endif %}
+{% if not is_owner %}<form method="post" action="{% url 'v4_leave' vi.pk %}">{% csrf_token %}<button class="danger" onclick="return confirm('Rời ví này? Giao dịch cũ vẫn được giữ.')">Rời ví</button></form>{% endif %}
 <hr><form method="post" action="{% url 'join_wallet' %}">{% csrf_token %}
 <label for="join-code">Tham gia ví khác bằng mã mời</label><textarea name="ma" id="join-code" required maxlength="64" rows="2" placeholder="Dán mã 16 ký tự từ chủ ví"></textarea>
 <button type="submit">Tham gia ví</button></form>

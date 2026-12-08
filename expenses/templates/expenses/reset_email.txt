@@ -1,0 +1,4 @@
+Bạn vừa yêu cầu đặt lại mật khẩu Sổ Nhà.
+Mở liên kết trong 30 phút:
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+Nếu bạn không yêu cầu, hãy bỏ qua email.

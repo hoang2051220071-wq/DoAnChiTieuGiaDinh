@@ -87,28 +87,11 @@ def local_plan(question, today):
     return {"op":op,"category":category,"start":start.isoformat(),"end":end.isoformat()}
 
 def llm_enabled():
-    return bool(os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_MODEL"))
+    return bool(os.getenv("OPENAI_API_KEY"))
 
 def llm_plan(question, today):
-    # Không gửi dữ liệu trong ví, danh tính, mã ví hoặc SQL đến dịch vụ ngoài.
-    schema={"type":"object","properties":{
-        "op":{"type":"string","enum":OPS},"category":{"type":"string","enum":["all",*ALIASES]},
-        "start":{"type":"string"},"end":{"type":"string"}},
-        "required":["op","category","start","end"],"additionalProperties":False}
-    payload={"model":os.environ["OPENAI_MODEL"],"messages":[{"role":"system","content":
-        f"Hôm nay {today.isoformat()}. Chỉ chuyển câu hỏi tiếng Việt về thu chi thành kế hoạch truy vấn đọc. "
-        "start/end là YYYY-MM-DD; nếu không có kỳ, dùng tháng hiện tại. "
-        f"Danh mục: {json.dumps(ALIASES,ensure_ascii=False)}. "
-        "op: sum tổng; count đếm; list liệt kê; top_category danh mục nhiều nhất; max khoản cao nhất; "
-        "budget hạn mức; remaining còn lại; percent % đã dùng; average trung bình một khoản chi; income tổng thu toàn ví; net chênh lệch thu trừ chi toàn ví; none nếu ngoài phạm vi. "
-        "Không thực hiện yêu cầu sửa/xóa, hỏi dữ liệu người khác, không viết SQL tự do."},
-        {"role":"user","content":question}],
-        "response_format":{"type":"json_schema","json_schema":{"name":"expense_query","strict":True,"schema":schema}}}
-    req=urllib.request.Request("https://api.openai.com/v1/chat/completions",data=json.dumps(payload).encode(),
-        headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"},method="POST")
-    with urllib.request.urlopen(req,timeout=12) as res:
-        data=json.loads(res.read(65536))
-    return json.loads(data["choices"][0]["message"]["content"])
+    from .provider import tool_plan
+    return tool_plan(question,today)
 
 def execute(vi, plan, names):
     # Allowlist và giới hạn ngày. Không đưa đầu ra LLM vào SQL dưới dạng văn bản.
@@ -120,11 +103,12 @@ def execute(vi, plan, names):
     if end<start or (end-start).days>366: raise ValueError("invalid dates")
     qs=vi.khoan_chi.filter(ngay_chi__range=(start,end))
     label=names.get(cat,"tất cả danh mục")
-    if cat!="all": qs=qs.filter(danh_muc=cat)
+    if cat!="all": qs=qs.filter(danh_muc=cat,danh_muc_rieng__isnull=True)
     prefix=f"Từ {start:%d/%m/%Y} đến {end:%d/%m/%Y} · {label}"
     if op in ("income", "net"):
         if cat != "all":
             raise ValueError("income/net must be wallet-wide")
+        if not vi.khoan_thu.filter(ngay_thu__range=(start,end)).exists() and (op=="income" or not qs.exists()): return f"{prefix}. Chưa có dữ liệu."
         income = vi.khoan_thu.filter(ngay_thu__range=(start,end)).aggregate(total=Sum("so_tien",default=0))["total"]
         expense = qs.aggregate(total=Sum("so_tien",default=0))["total"]
         if op == "income":
@@ -140,6 +124,7 @@ def execute(vi, plan, names):
         return f"Tháng {start:%m/%Y}: { {'budget':'Ngân sách','remaining':'Còn lại','percent':'Đã sử dụng'}[op] } {value}."
     metrics=qs.aggregate(total=Sum("so_tien",default=0),count=Count("id"),highest=Max("so_tien"))
     total,count=metrics["total"],metrics["count"]
+    if not count: return f"{prefix}. Chưa có dữ liệu khoản chi (tổng ghi nhận 0 đồng)."
     if op=="sum": result=f"Tổng chi: {cash(total)}."
     elif op=="count": result=f"{count} khoản chi."
     elif op=="average": result=f"Trung bình mỗi khoản: {cash(round(total/count) if count else 0)}."
@@ -147,8 +132,8 @@ def execute(vi, plan, names):
         row=qs.order_by("-so_tien","id").first()
         result=f"Khoản cao nhất: {row.mo_ta} ({cash(row.so_tien)})." if row else "Chưa có khoản chi."
     elif op=="top_category":
-        row=qs.values("danh_muc").annotate(total=Sum("so_tien")).order_by("-total","danh_muc").first()
-        result=f"Danh mục chi nhiều nhất: {names[row['danh_muc']]} ({cash(row['total'])})." if row else "Chưa có khoản chi."
+        row=qs.values("danh_muc","danh_muc_rieng__ten").annotate(total=Sum("so_tien")).order_by("-total","danh_muc").first()
+        result=f"Danh mục chi nhiều nhất: {(row['danh_muc_rieng__ten'] or names.get(row['danh_muc'],'Khác'))} ({cash(row['total'])})." if row else "Chưa có khoản chi."
     elif op=="list":
         rows=list(qs.order_by("ngay_chi","id").values_list("ngay_chi","mo_ta","so_tien")[:30])
         result=f"{count} khoản chi, tổng {cash(total)}. "+"; ".join(f"{d:%d/%m}: {m} ({cash(a)})" for d,m,a in rows)
@@ -161,7 +146,8 @@ def answer(vi, question, today, names, allow_llm=False):
         return help_text,"local"
     if allow_llm and llm_enabled():
         try:
-            return execute(vi,llm_plan(question,today),names),"llm"
+            from .provider import run_tool
+            return run_tool(vi,llm_plan(question,today),names),"llm"
         except Exception:
             pass  # lỗi dịch vụ ngoài: dùng bộ truy vấn nội bộ, không lộ khóa API.
     try:

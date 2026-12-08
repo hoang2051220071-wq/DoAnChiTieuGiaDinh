@@ -15,6 +15,7 @@ DEBIT = r"\b(?:ghi no|rut tien|thanh toan|debit(?:ed)?|chi tieu|chuyen di|chuyen
 
 def lay_so_tien_chi(noi_dung):
     t = fold(noi_dung[:5000])
+    if re.search(r"\b(?:otp|ma xac thuc|verification code|ma bao mat)\b", t): return None
     t = re.split(TRAIL, t, maxsplit=1)[0]
     # Dấu trừ và đơn vị tiền là bằng chứng mạnh nhất.
     amounts = re.findall(r"(?<!\d)[-−]\s*("+AMOUNT+r")\s*"+CURRENCY, t)
