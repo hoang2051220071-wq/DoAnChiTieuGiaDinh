@@ -482,3 +482,44 @@ body {
 .theme-toggle {
     display: none;
 }
+/* Thanh chức năng Admin màu nâu */
+#nav-sidebar {
+    background: #55382B !important;
+}
+
+#nav-sidebar .module,
+#nav-sidebar .module table,
+#nav-sidebar .module caption {
+    background: transparent !important;
+}
+
+#nav-sidebar tbody tr,
+#nav-sidebar tbody tr th,
+#nav-sidebar tbody tr td {
+    background: #674838 !important;
+}
+
+#nav-sidebar a {
+    color: #FFFFFF !important;
+}
+
+#nav-sidebar tbody tr:hover th,
+#nav-sidebar tbody tr:hover td,
+#nav-sidebar .current-model th,
+#nav-sidebar .current-model td {
+    background: #936749 !important;
+}
+
+#nav-sidebar .module caption a {
+    color: #F0D4B5 !important;
+}
+
+#nav-filter {
+    background: #76523D !important;
+    border-color: #AC876B !important;
+    color: #FFFFFF !important;
+}
+
+#nav-filter::placeholder {
+    color: #F0D4B5 !important;
+}
